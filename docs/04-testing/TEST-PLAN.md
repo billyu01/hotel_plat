@@ -314,7 +314,7 @@
 - `apps/server/app/masks.py` + `security.py`：遮罩长度边界（短证件号）、AES-GCM 加密解密回环。
 - `apps/server/app/services/*`：事务回滚、条件更新 changes、事件与审计同事务。
 - SQL：全部参数化；动态筛选白名单；无字符串拼接用户输入。
-- 覆盖率：`pnpm test:coverage`（pytest-cov），领域层行 ≥80%、分支 ≥75%；未覆盖分支逐条说明（实测行 92.24%、分支 78.98%）。
+- 覆盖率：`pnpm test:coverage`（pytest-cov），领域层行 ≥80%、分支 ≥75%；未覆盖分支逐条说明（实测行 92.29%、分支 78.98%）。
 
 ## 8. 缺陷分级与处理
 
