@@ -1,23 +1,26 @@
-generatedAt: 2026-12-14T14:52:19
-JS files: 20 gzip KB: 220.9 raw KB: 703.8
-CSS files: 1 gzip KB: 11.1 raw KB: 59.9
+generatedAt: 2026-12-14T15:04:06
+JS files: 23 gzip KB: 229.4 raw KB: 727.9
+CSS files: 1 gzip KB: 11.2 raw KB: 61.2
 vendor-react-7IIZYtWI.js: gzip 98.2KB raw 308.9KB
-index-D_p6s1Yo.js: gzip 29.0KB raw 97.3KB
+index-CJhODo2Z.js: gzip 29.3KB raw 99.0KB
 vendor-zod-B5OOJClE.js: gzip 22.7KB raw 78.6KB
 vendor-query-11bfdW9Q.js: gzip 10.3KB raw 34.9KB
-CheckinPage-DfnosVxR.js: gzip 8.5KB raw 29.8KB
-StaffOrdersPage-CyNBK_Yz.js: gzip 6.8KB raw 23.3KB
-BookingPage-BFm6wpK0.js: gzip 5.9KB raw 16.2KB
-vendor-icons-D9gWoK2C.js: gzip 5.8KB raw 16.3KB
-RoomDetailPage-Bv6MemDZ.js: gzip 4.7KB raw 13.6KB
-StaffRatesPage-Buzp0D-d.js: gzip 4.4KB raw 12.0KB
-StaffRoomsPage-DB8vil3a.js: gzip 4.1KB raw 12.6KB
-OrdersPage-DHR6hoRV.js: gzip 4.0KB raw 11.5KB
-DashboardPage-DyFxlJfS.js: gzip 3.7KB raw 13.1KB
-StaffLoginPage-_abr6eW6.js: gzip 3.2KB raw 7.6KB
-StaffReportsPage-Dn4-bSLN.js: gzip 3.2KB raw 11.0KB
-BookingSuccessPage-Cwbd9egO.js: gzip 2.7KB raw 9.0KB
-RoomsPage-DG5-rJe7.js: gzip 2.4KB raw 4.6KB
-Field-CQFfHPWF.js: gzip 1.2KB raw 3.2KB
+CheckinPage-vFSxHNON.js: gzip 8.5KB raw 29.8KB
+StaffOrdersPage-Ctglv__v.js: gzip 6.8KB raw 23.3KB
+vendor-icons-9CH-DkhX.js: gzip 6.0KB raw 17.0KB
+GuestOrderDetailPage-DQ7CEggg.js: gzip 5.3KB raw 16.9KB
+BookingPage-Du_2CqQg.js: gzip 5.2KB raw 14.7KB
+RoomDetailPage-Dlxb7LZp.js: gzip 4.7KB raw 13.6KB
+StaffRatesPage-COQeNlBB.js: gzip 4.4KB raw 12.0KB
+StaffRoomsPage-DpHkoBOv.js: gzip 4.1KB raw 12.6KB
+GuestLoginPage-BA2U6VF-.js: gzip 3.8KB raw 9.3KB
+DashboardPage-DeSgKTQO.js: gzip 3.7KB raw 13.1KB
+StaffLoginPage-BUF2AKN0.js: gzip 3.2KB raw 7.6KB
+StaffReportsPage-jDSOaleM.js: gzip 3.2KB raw 11.0KB
+OrdersPage-1Gb0MGfZ.js: gzip 3.1KB raw 8.2KB
+BookingSuccessPage-CMVKwln9.js: gzip 2.7KB raw 9.0KB
+RoomsPage-CAFXXLgC.js: gzip 2.4KB raw 4.6KB
+Field-Ct8AEOIp.js: gzip 1.2KB raw 3.2KB
+useGuestAuth-B_bFdJdk.js: gzip 0.2KB raw 0.3KB
 vendor-B-dksMZM.js: gzip 0.2KB raw 0.4KB
 useDebouncedValue-DtrF5qxw.js: gzip 0.2KB raw 0.2KB

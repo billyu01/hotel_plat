@@ -10,11 +10,19 @@ from datetime import date, datetime
 from typing import Any
 
 from app.config import Config
-from app.dates import each_night, iso_now, nights_between, today_shanghai, validate_stay_range
+from app.dates import (
+    each_night,
+    iso_now,
+    nights_between,
+    parse_date,
+    today_shanghai,
+    validate_stay_range,
+)
 from app.db import Database
 from app.errors import (
     capacity_exceeded,
     invalid_state,
+    not_found,
     order_not_found,
     sold_out,
     stop_sell,
@@ -191,6 +199,16 @@ def build_order_detail(
     return summary
 
 
+def build_guest_order_detail(db: Database, row: sqlite3.Row, today: date) -> dict[str, Any]:
+    """宾客会话视图：公开字段 + 隐藏员工/支付备注。"""
+    detail = build_order_detail(db, row, today, staff_view=False)
+    for payment in detail["payments"]:
+        payment["note"] = None
+    for event in detail["timeline"]:
+        event["note"] = None
+    return detail
+
+
 def validate_create_input(
     *,
     check_in: str,
@@ -236,6 +254,7 @@ def create_order_result(
     guest_name: str,
     phone: str,
     verification_code: str | None = None,
+    verified_phone: str | None = None,
     email: str | None = None,
     special_requests: str | None = None,
     arrival_time: str | None = None,
@@ -299,8 +318,8 @@ def create_order_result(
                 raise stop_sell()
             if result.reason == "SOLD_OUT":
                 raise sold_out()
-            # 库存校验通过后才校验并一次性消费验证码；失败会随事务一起回滚。
-            if source == "web":
+            # 已登录宾客由会话手机号完成身份校验；否则仍走一次性验证码。
+            if source == "web" and verified_phone != phone_value:
                 if not verification_code:
                     raise validation_error(MSG_INVALID)
                 consume_guest_code(db, config, now, phone_value, verification_code)
@@ -395,6 +414,7 @@ def create_order(
     guest_name: str,
     phone: str,
     verification_code: str | None = None,
+    verified_phone: str | None = None,
     email: str | None = None,
     special_requests: str | None = None,
     arrival_time: str | None = None,
@@ -416,6 +436,7 @@ def create_order(
         guest_name=guest_name,
         phone=phone,
         verification_code=verification_code,
+        verified_phone=verified_phone,
         email=email,
         special_requests=special_requests,
         arrival_time=arrival_time,
@@ -492,3 +513,121 @@ def guest_cancel(
         if updated is None:
             raise RuntimeError("order disappeared")
         return build_order_detail(db, updated, today, staff_view=False)
+
+
+def adjust_order(
+    db: Database,
+    config: Config,
+    now: datetime,
+    *,
+    order_no: str,
+    phone: str,
+    check_in: str | None = None,
+    check_out: str | None = None,
+    room_count: int | None = None,
+    request_id: str | None = None,
+) -> dict[str, Any]:
+    """宾客调整日期/间数：排除自身后重算库存与价格，写事件与审计。"""
+    today = today_shanghai(now)
+    normalized = normalize_order_no(order_no)
+    check_in = check_in.strip() if check_in is not None else None
+    check_out = check_out.strip() if check_out is not None else None
+    if not check_in:
+        check_in = None
+    if not check_out:
+        check_out = None
+    if check_in is None and check_out is None and room_count is None:
+        raise validation_error("至少修改一项", [{"field": "checkIn", "message": "请选择要修改的内容"}])
+    now_iso = iso_now(now)
+    with db.transaction():
+        row = get_order_row(db, normalized)
+        if row is None or not secrets.compare_digest(
+            str(row["phone"]).encode("utf-8"), phone.encode("utf-8")
+        ):
+            raise not_found("订单不存在")
+        if row["status"] != "confirmed":
+            raise invalid_state("只有待入住订单可以调整")
+        old_start = date.fromisoformat(row["check_in"])
+        old_end = date.fromisoformat(row["check_out"])
+        old_count = int(row["room_count"])
+        if today >= old_start:
+            raise invalid_state("入住当天起不可调整，请联系酒店前台")
+        new_start = parse_date(check_in) if check_in else old_start
+        new_end = parse_date(check_out) if check_out else old_end
+        new_count = int(room_count) if room_count is not None else old_count
+        if not 1 <= new_count <= 3:
+            raise validation_error("房间数超出范围", [{"field": "roomCount", "message": "范围 1-3"}])
+        if new_start == old_start and new_end == old_end and new_count == old_count:
+            # 契约：同日期同间数允许原样提交，但不产生空调整。
+            return build_guest_order_detail(db, row, today)
+        start, end = validate_stay_range(
+            new_start.isoformat(), new_end.isoformat(), today, config.booking_window_days
+        )
+        room_type = get_room_type_row(db, int(row["room_type_id"]))
+        result = evaluate_room_type(
+            db,
+            room_type,
+            start,
+            end,
+            new_count,
+            int(row["adult_count"]),
+            int(row["child_count"]),
+            today,
+            exclude_order_id=int(row["id"]),
+        )
+        if result.reason == "CAPACITY_EXCEEDED":
+            raise capacity_exceeded()
+        if result.reason == "STOP_SELL":
+            raise stop_sell()
+        if result.reason == "SOLD_OUT":
+            raise sold_out()
+        cursor = db.execute(
+            """
+            UPDATE orders
+            SET check_in=?, check_out=?, room_count=?, nightly_prices=?, total_cents=?,
+                updated_at=?, version=version+1
+            WHERE id=? AND status='confirmed'
+            """,
+            (
+                start.isoformat(),
+                end.isoformat(),
+                new_count,
+                json.dumps(result.quote.nightly_rates, ensure_ascii=False, separators=(",", ":")),
+                result.quote.total_cents,
+                now_iso,
+                row["id"],
+            ),
+        )
+        if cursor.rowcount != 1:
+            raise invalid_state("只有待入住订单可以调整")
+        note = (
+            f"调整预定：入住 {old_start.isoformat()}→{start.isoformat()}，"
+            f"离店 {old_end.isoformat()}→{end.isoformat()}，间数 {old_count}→{new_count}"
+        )
+        record_order_event(db, int(row["id"]), "note", Actor.guest(), note, created_at=now_iso)
+        record_audit(
+            db,
+            "order_adjusted",
+            Actor.guest(),
+            "order",
+            normalized,
+            {
+                "orderNo": normalized,
+                "before": {
+                    "checkIn": old_start.isoformat(),
+                    "checkOut": old_end.isoformat(),
+                    "roomCount": old_count,
+                },
+                "after": {
+                    "checkIn": start.isoformat(),
+                    "checkOut": end.isoformat(),
+                    "roomCount": new_count,
+                },
+                "totalCents": result.quote.total_cents,
+            },
+            request_id,
+        )
+        updated = get_order_row(db, normalized)
+        if updated is None:
+            raise RuntimeError("order disappeared")
+        return build_guest_order_detail(db, updated, today)

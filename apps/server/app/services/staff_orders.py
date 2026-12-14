@@ -68,6 +68,7 @@ def list_orders(
     *,
     status: str | None = None,
     keyword: str | None = None,
+    phone: str | None = None,
     check_in_from: str | None = None,
     check_in_to: str | None = None,
     page: int = 1,
@@ -88,6 +89,9 @@ def list_orders(
     if status and status != "all":
         clauses.append("o.status = ?")
         params.append(status)
+    if phone:
+        clauses.append("o.phone = ?")
+        params.append(phone)
     if keyword and keyword.strip():
         value = keyword.strip()
         if len(value) > 50:

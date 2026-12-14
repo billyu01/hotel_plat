@@ -28,8 +28,8 @@ class CreateOrderInput(ApiModel):
     child_count: int = 0
     guest_name: str
     phone: str
-    # 契约上必填；缺失时交给订单服务返回统一的验证码错误文案。
-    verification_code: str = Field(default="", max_length=16)
+    # 已登录宾客可省略；无会话时由订单服务返回统一的验证码错误文案。
+    verification_code: str | None = Field(default=None, max_length=16)
     email: str | None = None
     special_requests: str | None = None
     arrival_time: str | None = None
@@ -38,6 +38,21 @@ class CreateOrderInput(ApiModel):
 
 class GuestCodeInput(ApiModel):
     phone: str = Field(min_length=1, max_length=32)
+
+
+class GuestLoginInput(ApiModel):
+    phone: str = Field(min_length=1, max_length=32)
+    verification_code: str = Field(min_length=1, max_length=16)
+
+
+class GuestOrderCancelInput(ApiModel):
+    reason: str | None = None
+
+
+class GuestOrderAdjustInput(ApiModel):
+    check_in: str | None = None
+    check_out: str | None = None
+    room_count: int | None = None
 
 
 class GuestCodeResponse(ApiModel):

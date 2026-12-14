@@ -14,10 +14,21 @@ from app.config import Config
 from app.db import Database
 from app.errors import forbidden, rate_limited, unauthorized
 from app.logging_setup import staff_id_var
+from app.masks import mask_phone
 from app.security import verify_session_token
 from app.services.auth import get_active_staff, session_is_active
+from app.services.guest_auth import get_guest_session_phone
 
 COOKIE_NAME = "yuju_session"
+GUEST_COOKIE_NAME = "yuju_guest"
+
+
+@dataclass(frozen=True)
+class GuestContext:
+    phone: str
+
+    def to_dto(self) -> dict[str, str]:
+        return {"phone": self.phone, "phoneMasked": mask_phone(self.phone)}
 
 
 @dataclass(frozen=True)
@@ -128,6 +139,29 @@ def require_staff(roles: set[str] | None = None) -> Callable[[Request], StaffCon
     return dependency
 
 
+def _guest_context(request: Request) -> GuestContext | None:
+    token = request.cookies.get(GUEST_COOKIE_NAME, "")
+    if not token:
+        return None
+    phone = get_guest_session_phone(request.app.state.db, token, request.app.state.clock())
+    if phone is None:
+        raise unauthorized("宾客会话已失效，请重新登录")
+    context = GuestContext(phone=phone)
+    request.state.guest = context
+    return context
+
+
+def require_guest(request: Request) -> GuestContext:
+    context = _guest_context(request)
+    if context is None:
+        raise unauthorized("请先登录")
+    return context
+
+
+def optional_guest(request: Request) -> GuestContext | None:
+    return _guest_context(request)
+
+
 def limit_login(
     request: Request, username: str, config: Config, limiter: RateLimiter
 ) -> None:
@@ -141,5 +175,12 @@ def limit_login(
 def limit_guest_code(request: Request, config: Config, limiter: RateLimiter) -> None:
     """宾客验证码限流：每个 IP 每分钟最多 5 次。"""
     retry_after = limiter.hit(f"guest_code_ip:{client_ip(request, config)}", 5, 60)
+    if retry_after is not None:
+        raise rate_limited(retry_after)
+
+
+def limit_guest_login(request: Request, config: Config, limiter: RateLimiter) -> None:
+    """宾客验证码登录限流：每个 IP 每分钟最多 5 次。"""
+    retry_after = limiter.hit(f"guest_login_ip:{client_ip(request, config)}", 5, 60)
     if retry_after is not None:
         raise rate_limited(retry_after)

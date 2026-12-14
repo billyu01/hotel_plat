@@ -48,6 +48,7 @@ class Config:
     sms_provider: str = "demo"
     sms_demo_code: str = "123456"
     sms_code_ttl_seconds: int = 300
+    guest_session_ttl_hours: int = 720
 
     @property
     def db_path(self) -> Path:
@@ -216,4 +217,5 @@ def load_config(
         sms_provider=sms_provider,
         sms_demo_code=sms_demo_code,
         sms_code_ttl_seconds=_read_int(values, "SMS_CODE_TTL_SECONDS", 300, 30, 1800),
+        guest_session_ttl_hours=_read_int(values, "GUEST_SESSION_TTL_HOURS", 720, 1, 8760),
     )

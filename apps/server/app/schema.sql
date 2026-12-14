@@ -173,4 +173,16 @@ CREATE TABLE IF NOT EXISTS guest_verifications (
   consumed_at TEXT
 );
 
-PRAGMA user_version = 2;
+-- 宾客登录会话：数据库只保存随机令牌的 SHA-256 摘要。
+CREATE TABLE IF NOT EXISTS guest_sessions (
+  token_hash TEXT PRIMARY KEY,
+  phone      TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  user_agent TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_guest_sessions_phone ON guest_sessions(phone, created_at);
+CREATE INDEX IF NOT EXISTS idx_guest_sessions_expires ON guest_sessions(expires_at);
+
+PRAGMA user_version = 3;

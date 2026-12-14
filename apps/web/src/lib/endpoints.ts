@@ -6,11 +6,14 @@ import type {
   DashboardData,
   GuestCodeInput,
   GuestCodeResponse,
+  GuestLoginInput,
+  GuestLoginResponse,
+  GuestOrderAdjustInput,
   LoginInput,
   LoginResponse,
   OrderDetail,
-  OrderLookupInput,
   OrderSummary,
+  OrderStatus,
   Paginated,
   RateCalendarResponse,
   RoomBoardItem,
@@ -22,11 +25,10 @@ import type {
   StaffUser,
   UpdateRatesInput,
   WalkInInput,
-  CancelOrderInput,
   CreateOrderInput,
   NoShowInput,
 } from '@hotel/contract';
-import { apiFetch } from './api';
+import { ApiError, apiFetch } from './api';
 
 export interface AvailabilityParams {
   checkIn: string;
@@ -102,18 +104,67 @@ export function createOrder(
   return apiFetch('/orders', { method: 'POST', json: body, idempotencyKey });
 }
 
-export function lookupOrder(input: OrderLookupInput): Promise<{ order: OrderDetail }> {
-  return apiFetch('/orders/lookup', { method: 'POST', json: input });
+export interface GuestOrderFilters {
+  status?: OrderStatus;
+  page: number;
+  pageSize: number;
 }
 
-export function cancelGuestOrder(
+/** 宾客登录会话；未登录（401）返回 null，其他错误继续上抛。 */
+export async function getGuestMe(): Promise<GuestLoginResponse | null> {
+  try {
+    return await apiFetch<GuestLoginResponse>('/auth/guest/me');
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export function guestLogin(input: GuestLoginInput): Promise<GuestLoginResponse> {
+  return apiFetch('/auth/guest/login', { method: 'POST', json: input });
+}
+
+export function guestLogout(): Promise<void> {
+  return apiFetch('/auth/guest/logout', { method: 'POST' });
+}
+
+export function getGuestOrders(filters: GuestOrderFilters): Promise<Paginated<OrderSummary>> {
+  return apiFetch(
+    `/guest/orders${queryString({
+      status: filters.status,
+      page: filters.page,
+      pageSize: filters.pageSize,
+    })}`,
+  );
+}
+
+export async function getGuestOrder(orderNo: string): Promise<OrderDetail> {
+  const data = await apiFetch<OrderDetail | { order: OrderDetail }>(
+    `/guest/orders/${encodeURIComponent(orderNo)}`,
+  );
+  return 'order' in data ? data.order : data;
+}
+
+export async function cancelGuestOrder(
   orderNo: string,
-  input: CancelOrderInput,
-): Promise<{ order: OrderDetail }> {
-  return apiFetch(`/orders/${encodeURIComponent(orderNo)}/cancel`, {
-    method: 'POST',
-    json: input,
-  });
+  reason?: string,
+): Promise<OrderDetail> {
+  const data = await apiFetch<OrderDetail | { order: OrderDetail }>(
+    `/guest/orders/${encodeURIComponent(orderNo)}/cancel`,
+    { method: 'POST', json: reason?.trim() ? { reason: reason.trim() } : {} },
+  );
+  return 'order' in data ? data.order : data;
+}
+
+export async function adjustGuestOrder(
+  orderNo: string,
+  input: GuestOrderAdjustInput,
+): Promise<OrderDetail> {
+  const data = await apiFetch<OrderDetail | { order: OrderDetail }>(
+    `/guest/orders/${encodeURIComponent(orderNo)}`,
+    { method: 'PATCH', json: input },
+  );
+  return 'order' in data ? data.order : data;
 }
 
 export function login(input: LoginInput): Promise<LoginResponse> {

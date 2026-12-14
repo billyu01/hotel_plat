@@ -62,6 +62,16 @@ CREATE TABLE IF NOT EXISTS guest_verifications (
   consumed_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS guest_sessions (
+  token_hash TEXT PRIMARY KEY,
+  phone      TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  user_agent TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_guest_sessions_phone ON guest_sessions(phone, created_at);
+
 CREATE TABLE IF NOT EXISTS room_types (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   code              TEXT NOT NULL UNIQUE,
@@ -204,7 +214,7 @@ CREATE TABLE IF NOT EXISTS daily_order_seq (
   next_seq INTEGER NOT NULL
 );
 
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 ```
 
 ## 4. 不变量（必须由服务层事务保证）
@@ -219,9 +229,10 @@ PRAGMA user_version = 2;
 8. **审计必达**：所有写操作（宾客/员工/系统）均产生 `order_events`（订单相关，类型必须在固定集合内）与 `audit_logs`（管理动作）；同一事务提交。
 9. **幂等**：相同 `idempotency_key` 的下单请求返回同一订单；唯一索引兜底。
 10. **编号唯一**：`order_no = 'YJ' + yyyymmdd + 6 位序号`，`daily_order_seq` 原子自增（在写事务内）。
-11. **预定验证码**：创建订单必须消费一个有效、未过期、未使用的手机号验证码；验证码单次使用，库存失败时随事务回滚不消费；验证码只存哈希。
-12. **入住唯一**：`order_rooms` 的部分唯一索引保证同一房间最多一个未释放分配；入住时房间状态条件更新 `WHERE status='available'` 必须成功。
-13. **会话可撤销**：每次员工请求校验 `staff_sessions.jti` 存在、未过期、未撤销；登出写入 `revoked_at`。
+11. **预定鉴权**：登录宾客下单必须与会话手机号一致，无需验证码；无会话的兼容 API 调用仍必须消费一个有效、未过期、未使用的验证码。验证码单次使用，库存失败时随事务回滚不消费；验证码只存哈希。
+12. **宾客会话**：登录成功后创建 30 天会话（Cookie `yuju_guest`，HttpOnly/SameSite=Strict）；数据库只存 token 的 SHA-256 哈希；登出/过期即失效；订单列表与详情只允许会话手机号本人访问。
+13. **入住唯一**：`order_rooms` 的部分唯一索引保证同一房间最多一个未释放分配；入住时房间状态条件更新 `WHERE status='available'` 必须成功。
+14. **会话可撤销**：每次员工请求校验 `staff_sessions.jti` 存在、未过期、未撤销；登出写入 `revoked_at`。
 
 ## 5. 关键查询
 
@@ -310,7 +321,7 @@ RETURNING next_seq;
 ## 7. 迁移策略
 
 - 启动时执行 `schema.sql`（全部 `CREATE ... IF NOT EXISTS`），读取 `PRAGMA user_version`。
-- 本期 `user_version=2`（v1 → v2 新增 `staff_sessions` 与 `uq_order_rooms_active`）；未来结构变更在 `apps/server/app/migrations/` 增加 `003_xxx.sql`，启动时按版本顺序事务执行并更新版本号。
+- 本期 `user_version=3`（v2 新增 `staff_sessions` 与 `uq_order_rooms_active`，v3 新增 `guest_verifications`、`guest_sessions`）；未来结构变更在 `apps/server/app/migrations/` 增加 `003_xxx.sql`，启动时按版本顺序事务执行并更新版本号。
 - 禁止在业务代码中隐式改表；所有结构变更集中到迁移文件。
 
 ## 8. 备份与恢复

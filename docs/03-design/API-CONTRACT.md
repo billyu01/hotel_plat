@@ -54,6 +54,7 @@
 |---|---|
 | `POST /api/auth/login` | 5 次/分钟/IP，5 次/分钟/用户名 |
 | `POST /api/auth/guest/code` | 5 次/分钟/IP |
+| `POST /api/auth/guest/login` | 5 次/分钟/IP |
 | `POST /api/orders` | 10 次/分钟/IP |
 | `POST /api/orders/lookup` | 15 次/分钟/IP |
 | `POST /api/orders/:orderNo/cancel` | 10 次/分钟/IP |
@@ -161,6 +162,19 @@
 - 验证码 6 位数字、5 分钟内有效、只能使用一次；连续错误 5 次后必须重新获取。
 - 验证码不明文入库；日志不记录验证码。
 - 该接口不创建会话，只用于预定前的手机号归属验证。
+
+### 2.9 `POST /api/auth/guest/login`（宾客登录）
+请求：`{ "phone": "13800138000", "verificationCode": "123456" }`
+- 验证码必须先通过 2.8 获取且未过期、未使用；登录成功一次性消费。
+- 成功 200 `{ "user": { "phone": "13800138000", "phoneMasked": "138****8000" } }`，并种 HttpOnly Cookie `yuju_guest`（`SameSite=Strict`、`Path=/`、`Max-Age=2592000`，HTTPS 下 `Secure`），有效期 30 天。
+- 验证码错误/过期/已使用 400 `VALIDATION_ERROR`；手机号格式错误 400；限流 5 次/分钟/IP。
+- 登录态可撤销；登出/过期后旧 Cookie 访问受保护接口返回 401。
+
+### 2.10 `GET /api/auth/guest/me`
+- 已登录 200 `{ "user": GuestUser }`；未登录/过期 401 `UNAUTHORIZED`。
+
+### 2.11 `POST /api/auth/guest/logout`
+- 撤销当前宾客会话、清除 `yuju_guest`，204；未登录也返回 204。
 
 ## 3. 员工认证
 
@@ -282,6 +296,19 @@
 - 返回 `DailyReportResponse`（逐日与合计都含 `sellableRooms`）。
 - 计算口径：`roomsSold` = 当日每个订单的 `room_count`（状态 `confirmed`/`checked_in`/`checked_out`，按 `[check_in, check_out)` 覆盖该日）；`roomRevenueCents` = 当日快照房价 × 间数；`occupancyRate = roomsSold / sellableRooms`（可售房 = 全部房间 − 维修房）；`arrivals` 按订单 `check_in = 日期` 计数，`departures` 按订单 `check_out = 日期` 计数，`cancellations`/`noShows` 按事件发生日期（酒店本地日）计数。
 - 非店长 403。
+
+### 4.13 宾客订单（登录态，无需订单号）
+以下接口均要求 `yuju_guest` 会话；只允许访问会话手机号自己的订单，否则 404。响应均为公开视图（手机号脱敏、员工备注/支付备注隐藏）。
+
+- `GET /api/guest/orders?status=&page=&pageSize=` → `Paginated<OrderSummary>`；`status` 可选 `confirmed/checked_in/checked_out/cancelled/no_show`；按创建时间倒序。
+- `GET /api/guest/orders/:orderNo` → `{ "order": OrderDetail }`。
+- `POST /api/guest/orders/:orderNo/cancel` body `{ "reason": "行程变更" }`（reason ≤100 可选）→ `{ "order": OrderDetail }`；仅 `confirmed` 且入住日前可取消。
+- `PATCH /api/guest/orders/:orderNo` body `{ "checkIn"?: "YYYY-MM-DD", "checkOut"?: "YYYY-MM-DD", "roomCount"?: 1..3 }`：
+  - 仅 `confirmed` 且酒店本地日期 < 原入住日；至少提供一项；
+  - 新日期/间数必须满足窗口、1–30 晚、1–3 间、人数容量、停售与库存；
+  - 库存校验排除当前订单自身（同日期同间数允许原样提交但不产生空调整）；
+  - 重算逐夜价格快照与 `totalCents`；写 `note` 事件与 `audit_logs(action=order_adjusted)`；
+  - 成功 200 `{ "order": OrderDetail }`；非法 400/`INVALID_STATE`/`SOLD_OUT` 409；失败回滚。
 
 ## 5. 运维接口
 

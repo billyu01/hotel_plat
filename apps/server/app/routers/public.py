@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 
 from app.dates import today_shanghai
+from app.dependencies import GuestContext, optional_guest
+from app.errors import forbidden
 from app.schemas import CreateOrderInput, GuestCancelInput, OrderLookupInput
 from app.services.catalog import get_availability, get_room_type, list_room_types
 from app.services.orders import create_order_result, guest_cancel, lookup_order
@@ -95,10 +97,15 @@ def availability(
 
 @router.post("/orders", status_code=201)
 def create_order_route(
-    payload: CreateOrderInput, request: Request, response: Response
+    payload: CreateOrderInput,
+    request: Request,
+    response: Response,
+    guest: GuestContext | None = Depends(optional_guest),
 ) -> dict[str, Any]:
     _cache(response, "no-store")
     config = request.app.state.config
+    if guest is not None and payload.phone.strip() != guest.phone:
+        raise forbidden("下单手机号与登录手机号不一致")
     idempotency_key = request.headers.get("Idempotency-Key") or payload.idempotency_key
     result = create_order_result(
         request.app.state.db,
@@ -113,6 +120,7 @@ def create_order_route(
         guest_name=payload.guest_name,
         phone=payload.phone,
         verification_code=payload.verification_code,
+        verified_phone=guest.phone if guest is not None else None,
         email=payload.email,
         special_requests=payload.special_requests,
         arrival_time=payload.arrival_time,

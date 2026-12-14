@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   parseInteger,
   safeNextPath,
+  safeGuestNextPath,
   validateBookingForm,
   validateCheckinForm,
+  validateGuestAdjust,
+  validateGuestLogin,
   validateStay,
   validateWalkInForm,
 } from './validation';
@@ -55,7 +58,6 @@ describe('validateBookingForm', () => {
   const base = {
     guestName: '林晚',
     phone: '13800138000',
-    verificationCode: '123456',
     email: '',
     arrivalTime: '18:30',
     specialRequests: '',
@@ -63,29 +65,9 @@ describe('validateBookingForm', () => {
   };
 
   it('合法表单返回裁剪后的数据', () => {
-    const result = validateBookingForm({
-      ...base,
-      guestName: ' 林晚 ',
-      verificationCode: ' 123456 ',
-    });
+    const result = validateBookingForm({ ...base, guestName: ' 林晚 ' });
     expect(result.errors).toEqual({});
     expect(result.data?.guestName).toBe('林晚');
-    expect(result.data?.verificationCode).toBe('123456');
-  });
-
-  it('验证码必须是 6 位数字', () => {
-    expect(
-      validateBookingForm({ ...base, verificationCode: '123456' }).errors['verificationCode'],
-    ).toBeUndefined();
-    expect(
-      validateBookingForm({ ...base, verificationCode: '12345' }).errors['verificationCode'],
-    ).toBe('验证码为 6 位数字');
-    expect(
-      validateBookingForm({ ...base, verificationCode: 'abcdef' }).errors['verificationCode'],
-    ).toBe('验证码为 6 位数字');
-    expect(
-      validateBookingForm({ ...base, verificationCode: '' }).errors['verificationCode'],
-    ).toBe('请输入短信验证码');
   });
 
   it('手机号、姓名与规则确认', () => {
@@ -187,6 +169,67 @@ describe('validateWalkInForm', () => {
     const result = validateWalkInForm({ ...base, roomCount: 2, depositYuan: '6000' }, TODAY);
     expect(result.data).toBeNull();
     expect(result.errors['depositYuan']).toBe('押金合计需在 0–10,000 元之间');
+  });
+});
+
+describe('宾客登录与改期校验', () => {
+  it('手机号与 6 位验证码', () => {
+    const result = validateGuestLogin({ phone: ' 13800138000 ', verificationCode: ' 123456 ' });
+    expect(result.errors).toEqual({});
+    expect(result.data).toEqual({ phone: '13800138000', verificationCode: '123456' });
+    expect(
+      validateGuestLogin({ phone: '12800138000', verificationCode: '123456' }).errors['phone'],
+    ).toBeTruthy();
+    expect(
+      validateGuestLogin({ phone: '13800138000', verificationCode: '12345' }).errors[
+        'verificationCode'
+      ],
+    ).toBe('请输入 6 位数字验证码');
+    expect(
+      validateGuestLogin({ phone: '13800138000', verificationCode: 'abcdef' }).errors[
+        'verificationCode'
+      ],
+    ).toBeTruthy();
+  });
+
+  it('改期校验日期窗口、晚数与间数', () => {
+    expect(
+      validateGuestAdjust(
+        { checkIn: '2026-12-20', checkOut: '2026-12-22', roomCount: 2 },
+        TODAY,
+      ),
+    ).toEqual({});
+    expect(
+      validateGuestAdjust(
+        { checkIn: '2026-12-20', checkOut: '2026-12-20', roomCount: 1 },
+        TODAY,
+      )['checkOut'],
+    ).toBeTruthy();
+    expect(
+      validateGuestAdjust(
+        { checkIn: '2026-12-20', checkOut: '2026-12-22', roomCount: 4 },
+        TODAY,
+      )['roomCount'],
+    ).toBeTruthy();
+    expect(
+      validateGuestAdjust(
+        { checkIn: '2026-12-13', checkOut: '2026-12-22', roomCount: 1 },
+        TODAY,
+      )['checkIn'],
+    ).toBeTruthy();
+  });
+
+  it('登录回跳只允许站内公开路径', () => {
+    expect(safeGuestNextPath('/book/1?checkIn=2026-12-20')).toBe(
+      '/book/1?checkIn=2026-12-20',
+    );
+    expect(safeGuestNextPath('/orders/YJ20261214000001')).toBe(
+      '/orders/YJ20261214000001',
+    );
+    expect(safeGuestNextPath('https://evil.example')).toBe('/orders');
+    expect(safeGuestNextPath('//evil.example')).toBe('/orders');
+    expect(safeGuestNextPath('/staff/orders')).toBe('/orders');
+    expect(safeGuestNextPath(null)).toBe('/orders');
   });
 });
 

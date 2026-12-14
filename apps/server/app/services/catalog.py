@@ -117,18 +117,25 @@ def _effective_check_out(status: str, check_out: date, today: date) -> date:
 
 
 def get_overlapping_orders(
-    db: Database, room_type_id: int, start: date, end: date, today: date
+    db: Database,
+    room_type_id: int,
+    start: date,
+    end: date,
+    today: date,
+    exclude_order_id: int | None = None,
 ) -> list[tuple[int, date, date]]:
-    rows = db.query_all(
-        """
+    sql = """
         SELECT status, room_count, check_in, check_out FROM orders
         WHERE room_type_id = ?
           AND status IN ('confirmed','checked_in')
           AND check_in <= ?
           AND (check_out > ? OR (status = 'checked_in' AND check_out <= ?))
-        """,
-        (room_type_id, end.isoformat(), start.isoformat(), today.isoformat()),
-    )
+    """
+    params: list[Any] = [room_type_id, end.isoformat(), start.isoformat(), today.isoformat()]
+    if exclude_order_id is not None:
+        sql += " AND id <> ?"
+        params.append(exclude_order_id)
+    rows = db.query_all(sql, params)
     return [
         (
             int(row["room_count"]),
@@ -192,13 +199,19 @@ def evaluate_room_type(
     adult_count: int,
     child_count: int,
     today: date,
+    exclude_order_id: int | None = None,
 ) -> AvailabilityResult:
     nights = each_night(check_in, check_out)
     return assess_stay(
         nights=nights,
         sellable_rooms=sellable_rooms(db, int(room_type_row["id"])),
         overlapping_orders=get_overlapping_orders(
-            db, int(room_type_row["id"]), check_in, check_out, today
+            db,
+            int(room_type_row["id"]),
+            check_in,
+            check_out,
+            today,
+            exclude_order_id=exclude_order_id,
         ),
         rate_rows=get_rate_rows(db, int(room_type_row["id"]), check_in, check_out),
         base_price_cents=int(room_type_row["base_price_cents"]),

@@ -37,7 +37,7 @@ export function BookingSuccessPage() {
       <div className="container-editorial py-20">
         <ErrorState
           title="订单号格式不正确"
-          description="订单号形如 YJ20261214000001。可以到「我的预定」用订单号和手机号查询。"
+          description="订单号形如 YJ20261214000001。登录后可以到「我的预定」查看全部行程。"
         />
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
@@ -70,16 +70,16 @@ export function BookingSuccessPage() {
         <h1 className="mt-2 text-[34px] leading-tight text-ink md:text-[44px]">预定已提交</h1>
         <p className="mt-4 text-[14px] leading-7 text-moss">
           订单号 <span className="font-mono text-ink">{orderNo}</span>{' '}
-          已生成。当前页面拿不到完整订单信息（例如刷新过页面）。为了不把个人信息留在浏览器里，
-          请到「我的预定」重新输入订单号和手机号查询。
+          已生成。当前页面拿不到完整订单信息（例如刷新过页面）。订单已归属当前登录手机号，
+          登录后即可在「我的预定」查看，不需要再输入订单号和手机号。
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
-            to={`/orders?orderNo=${encodeURIComponent(orderNo)}`}
+            to={`/orders/${encodeURIComponent(orderNo)}`}
             className="inline-flex min-h-12 items-center gap-2 border border-forest bg-forest px-5 text-[13px] text-paper"
           >
             <ClipboardList aria-hidden="true" className="h-4 w-4" />
-            去「我的预定」查询
+            查看我的预定
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <Link
@@ -90,10 +90,10 @@ export function BookingSuccessPage() {
           </Link>
         </div>
         <div className="mt-8 border border-line bg-paper p-5 text-[12px] leading-6 text-moss">
-          <p className="font-medium text-ink">查询需要两样信息</p>
+          <p className="font-medium text-ink">登录后可以查看</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>订单号：{orderNo}</li>
-            <li>预定人手机号：提交预定时填写的 11 位号码</li>
+            <li>这笔订单的完整入住信息与逐夜房价</li>
+            <li>全部历史预定、取消与改期记录</li>
           </ul>
         </div>
       </div>
@@ -226,11 +226,11 @@ export function BookingSuccessPage() {
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
-            to={`/orders?orderNo=${encodeURIComponent(order.orderNo)}`}
+            to={`/orders/${encodeURIComponent(order.orderNo)}`}
             className="inline-flex min-h-11 items-center gap-2 border border-forest bg-forest px-4 text-[13px] text-paper"
           >
             <ClipboardList aria-hidden="true" className="h-4 w-4" />
-            查询或取消订单
+            查看我的预定
           </Link>
           <Link
             to="/rooms"
@@ -246,7 +246,7 @@ export function BookingSuccessPage() {
           </Link>
         </div>
         <p className="mt-4 text-[11px] leading-6 text-subtle">
-          请保存订单号。刷新本页后不会在浏览器里保留手机号，需要到「我的预定」重新输入订单号与手机号查询。
+          请保存订单号。刷新本页后，登录「我的预定」即可看到这笔订单与全部行程。
         </p>
       </section>
 

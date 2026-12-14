@@ -36,6 +36,7 @@ from app.errors import (
 from app.logging_setup import configure_logging, get_logger, request_id_var
 from app.metrics import observe_error, observe_request
 from app.routers import auth as auth_router
+from app.routers import guest as guest_router
 from app.routers import ops as ops_router
 from app.routers import public as public_router
 from app.routers import staff as staff_router
@@ -333,6 +334,7 @@ def create_app(
     app.include_router(public_router.router, prefix="/api")
     app.include_router(auth_router.router, prefix="/api")
     app.include_router(staff_router.router, prefix="/api")
+    app.include_router(guest_router.router, prefix="/api")
     app.include_router(ops_router.router, prefix="/api")
     _configure_static(app, config)
     # 文本类响应（JS/CSS/JSON/SVG）在传输前压缩；图片本身已压缩，额外开销可忽略。

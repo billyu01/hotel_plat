@@ -82,11 +82,6 @@ export const bookingFieldsSchema = z.object({
     .max(30, '姓名最多 30 个字符')
     .regex(GUEST_NAME_REGEX, '姓名只能包含中英文、空格与间隔号'),
   phone: z.string().trim().regex(PHONE_REGEX, '请输入 11 位手机号'),
-  verificationCode: z
-    .string()
-    .trim()
-    .min(1, '请输入短信验证码')
-    .regex(VERIFICATION_CODE_REGEX, '验证码为 6 位数字'),
   email: z
     .string()
     .trim()
@@ -102,7 +97,6 @@ export const bookingFieldsSchema = z.object({
 export interface BookingFormValues {
   guestName: string;
   phone: string;
-  verificationCode: string;
   email: string;
   arrivalTime: string;
   specialRequests: string;
@@ -263,6 +257,58 @@ export function validateWalkInForm(values: WalkInFormValues, today: string = tod
       depositMethod: values.depositMethod,
     },
   };
+}
+
+export const GUEST_CODE_REGEX = VERIFICATION_CODE_REGEX;
+
+const guestLoginSchema = z.object({
+  phone: bookingFieldsSchema.shape.phone,
+  verificationCode: z
+    .string()
+    .trim()
+    .regex(GUEST_CODE_REGEX, '请输入 6 位数字验证码'),
+});
+
+export interface GuestLoginValues {
+  phone: string;
+  verificationCode: string;
+}
+
+export function validateGuestLogin(values: GuestLoginValues): {
+  errors: FieldErrors;
+  data: { phone: string; verificationCode: string } | null;
+} {
+  const parsed = guestLoginSchema.safeParse(values);
+  if (!parsed.success) return { errors: zodFieldErrors(parsed.error), data: null };
+  return { errors: {}, data: parsed.data };
+}
+
+export interface GuestAdjustValues {
+  checkIn: string;
+  checkOut: string;
+  roomCount: number;
+}
+
+/** 宾客改期/改间数只校验日期窗口与间数，人数沿用原订单。 */
+export function validateGuestAdjust(
+  values: GuestAdjustValues,
+  today: string = todayISO(),
+): FieldErrors {
+  return validateStay({
+    checkIn: values.checkIn,
+    checkOut: values.checkOut,
+    adultCount: 1,
+    childCount: 0,
+    roomCount: values.roomCount,
+  }, today);
+}
+
+/** 宾客登录后的回跳地址只允许站内公开路径。 */
+export function safeGuestNextPath(value: string | null, fallback = '/orders'): string {
+  if (!value) return fallback;
+  if (!value.startsWith('/') || value.startsWith('//')) return fallback;
+  if (value.startsWith('/login') || value.startsWith('/staff')) return fallback;
+  return value;
 }
 
 export const orderLookupSchema = z.object({

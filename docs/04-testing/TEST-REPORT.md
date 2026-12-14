@@ -8,16 +8,16 @@
 
 | 测试层 | 结果 | 证据 |
 |---|---|---|
-| 后端单元 + 集成（pytest） | **251 passed**，0 failed，1 条依赖弃用 warning | `pytest-coverage.txt` |
-| 后端覆盖率（pytest-cov） | **行 92.47%、分支 78.89%**（汇总 90%）；核心领域模块 80%–100% | `pytest-coverage.txt` |
-| 前端单元测试（Vitest） | **42 passed**，5 个测试文件 | `frontend-tests.txt` |
+| 后端单元 + 集成（pytest） | **270 passed**，0 failed，1 条依赖弃用 warning | `pytest-coverage.txt` |
+| 后端覆盖率（pytest-cov） | **行 92.87%、分支 79.75%**（汇总 90%）；核心领域模块 80%–100% | `pytest-coverage.txt` |
+| 前端单元测试（Vitest） | **49 passed**，5 个测试文件 | `frontend-tests.txt` |
 | 前端类型检查 / 构建 | `tsc --noEmit` 通过；Vite 构建通过 | 构建产物 `apps/web/dist` |
 | 黑盒验收（隔离端口 + 全新种子库） | **58/58 通过（3 次重复）** | `blackbox.txt` |
 | 并发正确性 | 文件型 SQLite + 真实 HTTP 10 轮：最后 1 间 50 并发仅 1 单成功；20 并发同幂等键 1 单+19 重放 | `concurrency-http.json` |
 | 性能（ApacheBench 50 并发 / 30s） | 36,224 请求 0 失败；RPS 1,207；**p95 78ms**；p99 129ms | `perf-ab-availability-50c-30s.txt` |
-| 浏览器端到端（ego） | 13 条旅程，31 张截图；核心流程全部通过 | `docs/assets/screenshots/` |
+| 浏览器端到端（ego） | 14 条旅程，39 张截图；核心流程全部通过 | `docs/assets/screenshots/` |
 | 资源 | 10 分钟稳态 RSS **22.0MB**（max 73.0）/ CPU **0.17%**（max 3.6）；压测后 83.6MB；DB 约 336KB（328KiB） | `resource-sample.json` / Prometheus |
-| 前端体积 | JS gzip 合计 **220.9KB**（首屏约 167KB）；CSS gzip 11.1KB | `dist` 实测 |
+| 前端体积 | JS gzip 合计 **229.4KB**（首屏约 174KB）；CSS gzip 11.2KB | `dist` 实测 |
 | 首屏性能 | 本地 FCP 60ms / LCP 96ms；**移动 4G（1.6Mbps）LCP 1.47s** | 浏览器 PerformanceObserver / `lcp-4g.json` |
 | 备份恢复 | 备份 328KB；`restore.sh` 恢复 37 单后健康检查通过 | `ops-backup-restore.txt` |
 | 一键安装（幂等） | 依赖已缓存时 **7.52s**；构建产物正常 | `setup.log` |
@@ -41,8 +41,8 @@
 ### 3.1 后端单元与集成（pytest）
 
 ```text
-251 passed, 1 warning in 16.30s
-TOTAL 2150 162 592 101 90%（行 92.47%、分支 78.89%）
+270 passed, 1 warning in 17.56s
+TOTAL 2370 169 652 132 90%（行 92.87%、分支 79.75%）
 ```
 
 - 单元：日期（闰年/月末/跨年/周末/本地日边界）、价格（周末 15%、到元舍入、缺价回退）、库存（逐夜最大占用/停售优先/容量/售罄）、状态机全矩阵、订单号/幂等、脱敏/加密、会话令牌、限流。
@@ -71,7 +71,7 @@ TOTAL 2150 162 592 101 90%（行 92.47%、分支 78.89%）
 | `services/rooms` | 94% |
 | `services/audit` | 88% |
 | `services/auth` | 96% |
-| **合计** | **90%**（行 92.47%、分支 78.89%） |
+| **合计** | **90%**（行 92.87%、分支 79.75%） |
 
 未覆盖行主要分布在防御性异常分支、数据库关闭/损坏路径与极端输入，逐条见 `pytest-coverage.txt` 的 missing 列。
 
@@ -79,7 +79,7 @@ TOTAL 2150 162 592 101 90%（行 92.47%、分支 78.89%）
 
 ```text
 Test Files  5 passed (5)
-Tests       42 passed (42)
+Tests       49 passed (49)
 ```
 
 覆盖 `format`（金额/百分比/日期）、`dates`（区间/加减/本地日）、`status`（订单/房间/支付标签与色彩）与 `validation`（姓名/手机号/证件/人数/日期）等纯逻辑。页面交互由 ego 浏览器端到端覆盖。
@@ -118,6 +118,7 @@ Tests       42 passed (42)
 | E2E-11 | 权限/未知页 | 403/404 独立标题与品牌化空态 | 24、26 |
 | E2E-12 | 键盘焦点 | 首个可聚焦元素有 2px 黄铜焦点环 | 浏览器检查 |
 | E2E-13 | 手机验证码预定 | 获取验证码→提示演示码 123456→输入→提交成功 | 30、31 |
+| E2E-14 | 宾客登录与我的预定 | 未登录跳登录→登录回跳→直接预订→订单列表→详情→改期/间数；截图 32–39 | 32–39 |
 
 > 截图均为真实浏览器操作后的页面，不是设计稿或合成图。
 
@@ -130,13 +131,13 @@ Tests       42 passed (42)
 | 普通接口 p95（20 并发 30s） | ≤100ms | 50,000 请求 0 失败，p95 **10ms**、p99 17ms | 通过 |
 | 最后一间房并发 | 仅 1 单成功 | 真实 HTTP 10 轮：每轮 1 成功 / 49 SOLD_OUT；库存 0 | 通过 |
 | 首页 LCP | ≤2.5s | 本地 96ms；**移动 4G 1.47s**（3 次中位数，1.6Mbps/150ms） | 通过 |
-| 首屏 JS gzip | ≤300KB | 合计 220.9KB；首屏约 167KB；服务端 gzip 实测生效（JS 29KB/110KB 等） | 通过 |
+| 首屏 JS gzip | ≤300KB | 合计 229.4KB；首屏约 174KB；服务端 gzip 实测生效（JS 29KB/110KB 等） | 通过 |
 | RSS | ≤200MB | 10 分钟稳态 22.0MB（最大 73.0）；30s 压测后 83.6MB | 通过 |
 | 空闲 CPU | ≤3% | 10 分钟稳态 **0.17%**（最大 3.6%，出现在启动阶段） | 通过 |
 | 数据体积 | ≤50MB | 约 336KB（328KiB，37+ 单演示数据） | 通过 |
 | 启动 | 已构建 ≤15s | **1.12s**（`/usr/bin/time` 实测，含健康检查） | 通过 |
 | 会话有效期 | 12h | Cookie `Max-Age=43200`；登出旧 Cookie 401 | 通过 |
-| 覆盖率 | 领域层行 ≥80%、分支 ≥75% | 行 92.47%、分支 78.89% | 通过 |
+| 覆盖率 | 领域层行 ≥80%、分支 ≥75% | 行 92.87%、分支 79.75% | 通过 |
 
 ### 性能测试说明
 
@@ -150,6 +151,7 @@ Tests       42 passed (42)
 |---|---|---|
 | 密码存储 | scrypt 加盐，无明文 | 通过 |
 | 会话 Cookie | `HttpOnly; SameSite=strict; Path=/; Max-Age=43200` | 通过 |
+| 宾客会话 | `yuju_guest` HttpOnly/SameSite=Strict/30 天；登出撤销；旧 Cookie 401；订单只返回本人 | 通过 |
 | 登出撤销 | 登出后旧 Cookie 访问 `/api/auth/me` → 401 | 通过 |
 | 跨站写操作 | `Origin: http://evil.example` → 403 `FORBIDDEN` | 通过 |
 | 越权 | 前台访问 `/api/staff/rates` → 403；页面 403 | 通过 |
@@ -234,6 +236,6 @@ Tests       42 passed (42)
 | 一键安装（幂等） | `docs/04-testing/evidence/setup.log` |
 | 早期异步压测（含代理污染，作为问题记录） | `docs/04-testing/evidence/perf-20261214-135338.json` |
 | 早期 20k 请求压测 | `docs/04-testing/evidence/perf-ab-availability-50c.txt` |
-| E2E 截图（31 张） | `docs/assets/screenshots/` |
+| E2E 截图（39 张） | `docs/assets/screenshots/` |
 | 使用手册（带截图） | `docs/05-deployment/USER-MANUAL.md` |
 | 代码/测试/架构评审 | `docs/06-acceptance/REVIEW-*.md` |

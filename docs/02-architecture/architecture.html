@@ -530,7 +530,7 @@ code{font-family:var(--mono);font-size:.9em;background:#EFE7D8;padding:1px 5px;b
       <tbody>
         <tr><td class="num">UC-01</td><td>查询可订房型</td><td>宾客</td><td>输入日期、人数、间数 → 返回 4 种房型的逐夜价、总价、可订量与不可订原因。</td><td>FR-03</td></tr>
         <tr><td class="num">UC-02</td><td>创建预定</td><td>宾客</td><td>提交入住人与行程 → 事务内校验并生成订单、快照、事件与库存占用。</td><td>FR-04</td></tr>
-        <tr><td class="num">UC-03</td><td>查询订单</td><td>宾客</td><td>预定前手机号验证码验证（演示码 123456，预留短信服务）；查单用订单号 + 手机号 → 订单详情、时间线、支付、取消规则；失败统一 404。</td><td>FR-04、FR-05</td></tr>
+        <tr><td class="num">UC-03</td><td>我的预定</td><td>宾客</td><td>手机号+验证码登录（30 天 HttpOnly 会话）→ 直接列出本人全部订单 → 详情/取消/调整（改期、改间数，重算价格与库存）；他人订单 404。</td><td>FR-04、FR-05、FR-06、FR-21</td></tr>
         <tr><td class="num">UC-04</td><td>宾客自助取消</td><td>宾客</td><td>入住日之前 → 取消、写事件、释放全部间夜。</td><td>FR-06</td></tr>
         <tr><td class="num">UC-05</td><td>员工登录 / 退出</td><td>前台、店长</td><td>账号密码 → 会话 Cookie；退出清 Cookie；失败限流。</td><td>FR-07</td></tr>
         <tr><td class="num">UC-06</td><td>查看今日看板</td><td>前台、店长</td><td>按酒店本地日期聚合到店、离店、在住、房态、营收与 7 日趋势。</td><td>FR-08</td></tr>
@@ -2401,6 +2401,7 @@ ORDER BY r.floor, r.room_no;</code></pre>
         <tr><td class="num">C-06</td><td>会话与角色</td><td>解析 Cookie、校验 HMAC 与 <code>jti</code>；查 <code>staff_sessions</code> 未撤销/未过期；按数据库当前 <code>active</code> 与 <code>role</code> 鉴权；提供 <code>require_role</code> 依赖。</td><td><code>auth.current_staff()</code></td><td>C-22、C-02</td><td>FR-07</td></tr>
         <tr><td class="num">C-07</td><td>限流器</td><td>内存固定窗口；按 IP 与用户名计数；返回 <code>Retry-After</code>；定期清理过期桶。</td><td><code>rate_limit.check()</code></td><td>内存</td><td>NFR-05</td></tr>
 <tr><td class="num">C-08</td><td>宾客验证码</td><td>发送/校验手机号验证码：6 位、5 分钟、单次消费、限流；演示 provider 固定 123456，预留短信发送接口。</td><td><code>services/guest_verification</code>、<code>sms</code></td><td><code>guest_verifications</code></td><td>FR-04、NFR-05</td></tr>
+<tr><td class="num">C-09</td><td>宾客会话与订单</td><td>验证码登录、30 天 HttpOnly 会话、本人订单列表/详情/取消/调整（改期/改间数、重算价格、库存排除自身）。</td><td><code>services/guest_auth</code>、<code>guest_orders</code></td><td><code>guest_sessions</code>、<code>orders</code></td><td>FR-21</td></tr>
         <tr><td class="num">C-08</td><td>错误映射</td><td>领域错误 → 契约错误码与 HTTP 状态；500 不暴露堆栈；错误体带 <code>requestId</code>。</td><td><code>AppError</code> 处理器</td><td>C-05</td><td>FR-18、NFR-05</td></tr>
         <tr><td class="num">C-09</td><td>可订服务</td><td>逐夜计算剩余量、取最小值、给出不可订原因；不写库。</td><td><code>AvailabilityService.query()</code></td><td>C-10、C-16、C-12 只读</td><td>FR-03</td></tr>
         <tr><td class="num">C-10</td><td>报价服务</td><td>逐夜取价；缺失价回退；周五/周六 +15%；计算总价。</td><td><code>QuoteService.quote()</code></td><td>C-17</td><td>FR-03、FR-15</td></tr>

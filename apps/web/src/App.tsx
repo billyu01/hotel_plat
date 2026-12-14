@@ -28,6 +28,16 @@ const BookingSuccessPage = lazy(() =>
 const OrdersPage = lazy(() =>
   import('./pages/public/OrdersPage').then((module) => ({ default: module.OrdersPage })),
 );
+const GuestOrderDetailPage = lazy(() =>
+  import('./pages/public/GuestOrderDetailPage').then((module) => ({
+    default: module.GuestOrderDetailPage,
+  })),
+);
+const GuestLoginPage = lazy(() =>
+  import('./pages/public/GuestLoginPage').then((module) => ({
+    default: module.GuestLoginPage,
+  })),
+);
 const StaffLoginPage = lazy(() =>
   import('./pages/staff/StaffLoginPage').then((module) => ({ default: module.StaffLoginPage })),
 );
@@ -77,6 +87,8 @@ export const router = createBrowserRouter([
       { path: 'booking/:roomTypeId', element: <LegacyBookingRedirect /> },
       { path: 'booking/success/:orderNo', element: <Suspense fallback={<PageSkeleton />}><BookingSuccessPage /></Suspense> },
       { path: 'orders', element: <Suspense fallback={<PageSkeleton />}><OrdersPage /></Suspense> },
+      { path: 'orders/:orderNo', element: <Suspense fallback={<PageSkeleton />}><GuestOrderDetailPage /></Suspense> },
+      { path: 'login', element: <Suspense fallback={<PageSkeleton />}><GuestLoginPage /></Suspense> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

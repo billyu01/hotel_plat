@@ -79,6 +79,7 @@ cd hotel_plat
 | `SMS_PROVIDER` | `demo` | 验证码发送通道；目前仅 demo，接入短信服务时扩展 |
 | `SMS_DEMO_CODE` | `123456` | 演示环境固定验证码；生产接真实短信后可忽略 |
 | `SMS_CODE_TTL_SECONDS` | `300` | 验证码有效期（秒） |
+| `GUEST_SESSION_TTL_HOURS` | `720` | 宾客登录会话有效期（小时，30 天） |
 | `BOOKING_WINDOW_DAYS` | `365` | 预定窗口天数 |
 
 > `.env` 权限应为 600；不要提交到版本库。生产环境修改初始密码后，需删除数据库重建或直接更新 `staff_users.password_hash`。

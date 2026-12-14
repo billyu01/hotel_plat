@@ -41,8 +41,10 @@ def test_migrate_creates_schema_and_user_version(db: Database) -> None:
         "audit_logs",
         "daily_order_seq",
         "staff_sessions",
+        "guest_verifications",
+        "guest_sessions",
     } <= tables
-    assert db.query_one("PRAGMA user_version")[0] == 2
+    assert db.query_one("PRAGMA user_version")[0] == 3
 
 
 def test_foreign_keys_enabled(db: Database) -> None:

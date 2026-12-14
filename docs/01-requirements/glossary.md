@@ -55,7 +55,7 @@
 | FR | Functional Requirement | 功能需求，编号 FR-01~FR-20。 |
 | NFR | Non-functional Requirement | 非功能需求，编号 NFR-01~NFR-11。 |
 | BR | Business Rule | 业务规则，编号 BR-01~BR-41；每条有判定式与输入→输出示例。 |
-| AC | Acceptance Criteria / Acceptance Case | 验收场景，编号 AC-01~AC-48；Given/When/Then 可执行。 |
+| AC | Acceptance Criteria / Acceptance Case | 验收场景，编号 AC-01~AC-52；Given/When/Then 可执行。 |
 | DoD | Definition of Done | 完成定义，见基线第 8 节与 PRD 第 17 节发布标准。 |
 | MoSCoW | Must/Should/Could/Won't | 优先级分类法；Must 必须交付、Should 应该交付、Could 可选、Won't 本期不做。 |
 | IA | Information Architecture | 信息架构，描述页面层级、路由与导航。 |

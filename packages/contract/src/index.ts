@@ -100,7 +100,7 @@ export interface CreateOrderInput {
   childCount: number;
   guestName: string;
   phone: string;
-  verificationCode: string;
+  verificationCode?: string;
   email?: string;
   specialRequests?: string;
   arrivalTime?: string;
@@ -114,6 +114,26 @@ export interface GuestCodeInput {
 export interface GuestCodeResponse {
   expiresInSec: number;
   demoCode: string | null;
+}
+
+export interface GuestUser {
+  phone: string;
+  phoneMasked: string;
+}
+
+export interface GuestLoginInput {
+  phone: string;
+  verificationCode: string;
+}
+
+export interface GuestLoginResponse {
+  user: GuestUser;
+}
+
+export interface GuestOrderAdjustInput {
+  checkIn?: string;
+  checkOut?: string;
+  roomCount?: number;
 }
 
 export interface OrderLookupInput {
