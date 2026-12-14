@@ -9,7 +9,9 @@ from typing import Any
 from app.config import Config
 from app.db import Database
 from app.security import hash_password
-from app.services.orders import create_order
+from app.services.guest_verification import issue_guest_code
+from app.services.orders import create_order as create_order_service
+from app.sms import build_sms_sender
 
 FRONT_DESK_PASSWORD = "Frontdesk@2026"
 MANAGER_PASSWORD = "Manager@2026"
@@ -138,6 +140,41 @@ def set_rate(db: Database, room_type_id: int, day: date, price: int, stop_sell: 
     )
 
 
+def order_verification_code(api: Any, phone: str) -> str:
+    """通过真实接口获取演示验证码，供下单测试复用。"""
+    response = api.post("/api/auth/guest/code", json={"phone": phone})
+    assert response.status_code == 200, response.text
+    demo_code = response.json().get("demoCode")
+    assert isinstance(demo_code, str) and len(demo_code) == 6, response.text
+    return demo_code
+
+
+def create_order(
+    api: Any,
+    payload: dict[str, Any],
+    *,
+    headers: dict[str, str] | None = None,
+    verification_code: str | None = None,
+) -> Any:
+    """带验证码的下单封装；payload 已带码时直接使用（便于幂等重放测试）。"""
+    body = dict(payload)
+    if not body.get("verificationCode"):
+        body["verificationCode"] = verification_code or order_verification_code(
+            api, str(body["phone"])
+        )
+    return api.post("/api/orders", json=body, headers=headers or {})
+
+
+def issue_verification_code(
+    db: Database, config: Config, now: datetime, phone: str = "13800138000"
+) -> str:
+    """绕过 HTTP 直接签发验证码，用于验证服务层或限流测试。"""
+    result = issue_guest_code(db, config, now, build_sms_sender(config), phone)
+    demo_code = result.get("demoCode")
+    assert isinstance(demo_code, str)
+    return demo_code
+
+
 def create_web_order(
     db: Database,
     config: Config,
@@ -154,7 +191,7 @@ def create_web_order(
     phone: str = "13800138000",
     idempotency_key: str | None = None,
 ) -> dict[str, Any]:
-    return create_order(
+    return create_order_service(
         db,
         config,
         now,
@@ -166,6 +203,7 @@ def create_web_order(
         child_count=child_count,
         guest_name=guest_name,
         phone=phone,
+        verification_code=issue_verification_code(db, config, now, phone),
         idempotency_key=idempotency_key,
     )
 

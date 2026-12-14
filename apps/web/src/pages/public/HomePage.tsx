@@ -16,7 +16,7 @@ import { buildStayQuery, DEFAULT_STAY } from '../../lib/stay';
 import { formatDateShort } from '../../lib/dates';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { SearchBar } from '../../components/search/SearchBar';
-import { HomeRoomCard } from '../../components/rooms/RoomCards';
+import { HomeRoomCard, HomeRoomWideCard } from '../../components/rooms/RoomCards';
 import { LocationMap } from '../../components/charts/Charts';
 import { EditorialImage } from '../../components/ui/Display';
 import { ErrorState, Skeleton } from '../../components/ui/Feedback';
@@ -232,20 +232,18 @@ export function HomePage() {
             />
           ) : (
             <div className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-12">
-              {recommendations.map((room, index) => (
-                <HomeRoomCard
-                  key={room.id}
-                  room={room}
-                  priority={index === 0}
-                  className={
-                    index === 0
-                      ? 'md:col-span-7'
-                      : index === 1
-                        ? 'md:col-span-5 md:pt-20'
-                        : 'md:col-span-5 md:col-start-4'
-                  }
-                />
-              ))}
+              {recommendations.map((room, index) =>
+                index === 2 ? (
+                  <HomeRoomWideCard key={room.id} room={room} className="md:col-span-12" />
+                ) : (
+                  <HomeRoomCard
+                    key={room.id}
+                    room={room}
+                    priority={index === 0}
+                    className={index === 0 ? 'md:col-span-7' : 'md:col-span-5 md:pt-20'}
+                  />
+                ),
+              )}
             </div>
           )}
         </div>

@@ -41,6 +41,7 @@ from app.routers import public as public_router
 from app.routers import staff as staff_router
 from app.security import derive_pii_key
 from app.seed import seed_if_empty
+from app.sms import build_sms_sender
 
 Clock = Callable[[], datetime]
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
@@ -269,6 +270,7 @@ def create_app(
     app.state.db = db
     app.state.clock = clock
     app.state.pii_key = derive_pii_key(config.pii_key, config.session_secret)
+    app.state.sms_sender = build_sms_sender(config)
     rate_limit_disabled = config.rate_limit_disabled and config.env in {"development", "test"}
     if config.rate_limit_disabled and not rate_limit_disabled:
         logger.warning(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,6 +45,9 @@ class Config:
     rate_limit_disabled: bool = False
     log_file: Path | None = None
     version: str = "1.0.0"
+    sms_provider: str = "demo"
+    sms_demo_code: str = "123456"
+    sms_code_ttl_seconds: int = 300
 
     @property
     def db_path(self) -> Path:
@@ -165,6 +169,10 @@ def load_config(
     session_secret = _read_text(values, "SESSION_SECRET", DEFAULT_SESSION_SECRET)
     metrics_token = _read_text(values, "METRICS_TOKEN", "")
     pii_key = _read_text(values, "PII_KEY", "")
+    sms_provider = _read_text(values, "SMS_PROVIDER", "demo").lower()
+    sms_demo_code = _read_text(values, "SMS_DEMO_CODE", "123456")
+    if not re.fullmatch(r"\d{6}", sms_demo_code):
+        raise ConfigError("SMS_DEMO_CODE 必须是 6 位数字")
 
     if app_env == "production":
         if (
@@ -205,4 +213,7 @@ def load_config(
         ),
         rate_limit_disabled=_read_bool(values, "RATE_LIMIT_DISABLED", False),
         version=_read_version(),
+        sms_provider=sms_provider,
+        sms_demo_code=sms_demo_code,
+        sms_code_ttl_seconds=_read_int(values, "SMS_CODE_TTL_SECONDS", 300, 30, 1800),
     )

@@ -22,6 +22,7 @@ _SCRYPT_DKLEN = 64
 _TOKEN_SEP = "."
 _PII_SALT = b"yuju-pii-v1"
 _PII_AAD = b"yuju-id-v1"
+_GUEST_CODE_SALT = b"yuju-guest-code-v1"
 
 
 def _b64encode(raw: bytes) -> str:
@@ -126,6 +127,16 @@ def require_token(token: str, secret: str, now: datetime | None = None) -> dict[
     if payload is None:
         raise unauthorized("会话已失效，请重新登录")
     return payload
+
+
+def derive_guest_code_key(session_secret: str) -> bytes:
+    """从 SESSION_SECRET 派生验证码 HMAC 密钥，避免直接复用会话密钥。"""
+    return hmac.new(session_secret.encode("utf-8"), _GUEST_CODE_SALT, hashlib.sha256).digest()
+
+
+def hash_guest_code(code: str, key: bytes) -> str:
+    """HMAC-SHA-256 摘要；数据库不保存明文验证码。"""
+    return hmac.new(key, code.encode("ascii"), hashlib.sha256).hexdigest()
 
 
 def derive_pii_key(pii_key: str, session_secret: str) -> bytes:

@@ -53,6 +53,7 @@
 | 接口 | 限制 |
 |---|---|
 | `POST /api/auth/login` | 5 次/分钟/IP，5 次/分钟/用户名 |
+| `POST /api/auth/guest/code` | 5 次/分钟/IP |
 | `POST /api/orders` | 10 次/分钟/IP |
 | `POST /api/orders/lookup` | 15 次/分钟/IP |
 | `POST /api/orders/:orderNo/cancel` | 10 次/分钟/IP |
@@ -126,6 +127,7 @@
   "roomTypeId": 1, "checkIn": "2026-12-20", "checkOut": "2026-12-22",
   "roomCount": 1, "adultCount": 2, "childCount": 0,
   "guestName": "林晚", "phone": "13800138000",
+  "verificationCode": "123456",
   "email": "lin@example.com", "specialRequests": "希望安静楼层，预计 20:00 到店",
   "arrivalTime": "20:00"
 }
@@ -151,6 +153,14 @@
 - 成功 200 `{ "order": OrderDetail }`，状态 `cancelled`，释放库存，写事件与审计。
 - 当天及之后 409 `INVALID_STATE`，文案「入住当天起请联系酒店前台取消」。
 - 在住/已退房/已取消/未到店 409 `INVALID_STATE`。
+
+### 2.8 `POST /api/auth/guest/code`（宾客手机号验证码）
+请求：`{ "phone": "13800138000" }`
+- 校验手机号格式；限流 5 次/分钟/IP；同手机号重发会覆盖旧码并重置尝试次数。
+- 成功 200 `{ "expiresInSec": 300, "demoCode": "123456" }`。当前 `SMS_PROVIDER=demo`，演示码固定 `123456` 且返回给前端展示；接入真实短信后 `demoCode` 返回 null，验证码只通过短信发送。
+- 验证码 6 位数字、5 分钟内有效、只能使用一次；连续错误 5 次后必须重新获取。
+- 验证码不明文入库；日志不记录验证码。
+- 该接口不创建会话，只用于预定前的手机号归属验证。
 
 ## 3. 员工认证
 

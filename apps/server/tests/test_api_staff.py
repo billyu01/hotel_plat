@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.db import Database
 
-from .helpers import login
+from .helpers import create_order, login
 
 ID_NO = "110101199001011234"
 MASKED_ID = "1101**********1234"
@@ -32,7 +32,7 @@ def _order_payload(catalog: dict[str, Any], code: str = "woodland_king", **overr
 
 
 def _create(api: TestClient, catalog: dict[str, Any], code: str = "woodland_king", **overrides: Any) -> dict[str, Any]:
-    response = api.post("/api/orders", json=_order_payload(catalog, code, **overrides))
+    response = create_order(api, _order_payload(catalog, code, **overrides))
     assert response.status_code == 201, response.text
     return response.json()["order"]
 

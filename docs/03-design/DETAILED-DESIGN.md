@@ -174,6 +174,12 @@ confirmed ──check_in──▶ checked_in ──check_out──▶ checked_ou
 
 > 依赖决策：标准库没有 AES；引入 `cryptography`（成熟、预编译轮子）。若安装受限，降级为「只存脱敏 + SHA-256 指纹」，并在部署文档声明。
 
+## 4.7 宾客验证码（services/guest_verification.py）
+
+- `request_guest_code(phone)`：限流（5 次/分钟/IP）→ 校验手机号 → 生成 6 位码（demo 固定 123456）→ 写 `guest_verifications`（HMAC 哈希、300 秒有效、attempts=0）→ `SmsSender.send_code`（demo 不发送）→ 返回 `{expiresInSec,demoCode}`。
+- `assert_and_consume_code(db, phone, code)`：在订单写事务内调用；不存在/过期/已使用/错误/尝试过多均 400；成功写 `consumed_at`；库存失败回滚不消费。
+- 验证码不写日志；同 `Idempotency-Key` 重放不要求新码。
+
 ## 5. 服务模块
 
 ### 5.1 认证（services/auth.py + security.py）

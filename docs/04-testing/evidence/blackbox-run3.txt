@@ -12,7 +12,15 @@ curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect
   PASS  离店<=入住 400
   PASS  人数越界 400
 
-[2] 下单、幂等、查单、取消
+[2] 手机号验证码
+  PASS  手机号非法 400
+
+[3] 下单、幂等、查单、取消
+  PASS  发送验证码 200
+  PASS  演示验证码 123456
+  PASS  验证码 TTL 300 秒
+  PASS  验证码响应 no-store
+  PASS  缺少验证码下单 400
   PASS  创建订单 201
   PASS  订单状态 confirmed
   PASS  订单号格式
@@ -25,7 +33,7 @@ curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect
   PASS  入住日前取消 200
   PASS  重复取消 409
 
-[3] 登录与权限
+[4] 登录与权限
   PASS  未登录员工接口 401
   PASS  前台登录 200
   PASS  会话 Cookie HttpOnly
@@ -34,14 +42,14 @@ curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect
   PASS  看板 200
   PASS  看板字段齐全
 
-[4] 价格日历与停售
+[5] 价格日历与停售
   PASS  价格日历 200
   PASS  改价 200
   PASS  新价即时生效
   PASS  停售 200
   PASS  停售不可订
 
-[5] 办理入住与退房
+[6] 办理入住与退房
   PASS  创建当日订单 201
   PASS  存在可分配房间
   PASS  办理入住 200
@@ -51,7 +59,7 @@ curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect
   PASS  办理退房 200
   PASS  退房后房间待清洁
 
-[6] 员工取消、无到店、散客入住
+[7] 员工取消、无到店、散客入住
   PASS  员工取消前置订单创建
   PASS  员工取消 200
   PASS  无到店前置订单创建
@@ -59,7 +67,7 @@ curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect
   PASS  散客入住 201
   PASS  散客来源 walk_in
 
-[7] 可观测与静态资源
+[8] 可观测与静态资源
   PASS  健康检查 ok
   PASS  指标无 token 401
   PASS  指标 200 且格式正确
@@ -67,8 +75,8 @@ curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect
   PASS  未知 API 404 JSON
   PASS  安全响应头
 
-[8] 清理演示订单
+[9] 清理演示订单
 
 ============================================================
-结果：52/52 通过，0 失败
+结果：58/58 通过，0 失败
 全部黑盒用例通过。

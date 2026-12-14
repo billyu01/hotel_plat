@@ -28,10 +28,21 @@ class CreateOrderInput(ApiModel):
     child_count: int = 0
     guest_name: str
     phone: str
+    # 契约上必填；缺失时交给订单服务返回统一的验证码错误文案。
+    verification_code: str = Field(default="", max_length=16)
     email: str | None = None
     special_requests: str | None = None
     arrival_time: str | None = None
     idempotency_key: str | None = None
+
+
+class GuestCodeInput(ApiModel):
+    phone: str = Field(min_length=1, max_length=32)
+
+
+class GuestCodeResponse(ApiModel):
+    expires_in_sec: int
+    demo_code: str | None
 
 
 class OrderLookupInput(ApiModel):

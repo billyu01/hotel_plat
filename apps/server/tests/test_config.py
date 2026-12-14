@@ -24,6 +24,9 @@ def test_defaults_are_safe_for_development() -> None:
     assert config.trust_proxy is False
     assert config.db_path.name == "hotel.db"
     assert config.web_dist.name == "dist"
+    assert config.sms_provider == "demo"
+    assert config.sms_demo_code == "123456"
+    assert config.sms_code_ttl_seconds == 300
 
 
 def test_env_overrides_and_types() -> None:
@@ -45,6 +48,9 @@ def test_env_overrides_and_types() -> None:
             "BOOKING_WINDOW_DAYS": "200",
             "WEB_DIST": "/tmp/web-dist",
             "RATE_LIMIT_DISABLED": "true",
+            "SMS_PROVIDER": "demo",
+            "SMS_DEMO_CODE": "654321",
+            "SMS_CODE_TTL_SECONDS": "120",
         }
     )
     assert config.env == "production"
@@ -59,6 +65,9 @@ def test_env_overrides_and_types() -> None:
     assert config.booking_window_days == 200
     assert config.web_dist == Path("/tmp/web-dist")
     assert config.rate_limit_disabled is True
+    assert config.sms_provider == "demo"
+    assert config.sms_demo_code == "654321"
+    assert config.sms_code_ttl_seconds == 120
 
 
 def test_relative_data_dir_is_resolved_against_repo_root() -> None:
@@ -103,6 +112,10 @@ def test_production_rejects_weak_secrets(env: dict[str, str]) -> None:
         ("BOOKING_WINDOW_DAYS", "366"),
         ("LOG_FORMAT", "xml"),
         ("COOKIE_SECURE", "maybe"),
+        ("SMS_DEMO_CODE", "abc"),
+        ("SMS_DEMO_CODE", "12345"),
+        ("SMS_CODE_TTL_SECONDS", "0"),
+        ("SMS_CODE_TTL_SECONDS", "1801"),
     ],
 )
 def test_invalid_config_values_raise(key: str, value: str) -> None:

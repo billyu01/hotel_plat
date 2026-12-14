@@ -136,3 +136,10 @@ def limit_login(
         retry_after = limiter.hit(key, 5, 60)
         if retry_after is not None:
             raise rate_limited(retry_after)
+
+
+def limit_guest_code(request: Request, config: Config, limiter: RateLimiter) -> None:
+    """宾客验证码限流：每个 IP 每分钟最多 5 次。"""
+    retry_after = limiter.hit(f"guest_code_ip:{client_ip(request, config)}", 5, 60)
+    if retry_after is not None:
+        raise rate_limited(retry_after)

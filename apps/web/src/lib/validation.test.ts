@@ -55,6 +55,7 @@ describe('validateBookingForm', () => {
   const base = {
     guestName: '林晚',
     phone: '13800138000',
+    verificationCode: '123456',
     email: '',
     arrivalTime: '18:30',
     specialRequests: '',
@@ -62,9 +63,29 @@ describe('validateBookingForm', () => {
   };
 
   it('合法表单返回裁剪后的数据', () => {
-    const result = validateBookingForm({ ...base, guestName: ' 林晚 ' });
+    const result = validateBookingForm({
+      ...base,
+      guestName: ' 林晚 ',
+      verificationCode: ' 123456 ',
+    });
     expect(result.errors).toEqual({});
     expect(result.data?.guestName).toBe('林晚');
+    expect(result.data?.verificationCode).toBe('123456');
+  });
+
+  it('验证码必须是 6 位数字', () => {
+    expect(
+      validateBookingForm({ ...base, verificationCode: '123456' }).errors['verificationCode'],
+    ).toBeUndefined();
+    expect(
+      validateBookingForm({ ...base, verificationCode: '12345' }).errors['verificationCode'],
+    ).toBe('验证码为 6 位数字');
+    expect(
+      validateBookingForm({ ...base, verificationCode: 'abcdef' }).errors['verificationCode'],
+    ).toBe('验证码为 6 位数字');
+    expect(
+      validateBookingForm({ ...base, verificationCode: '' }).errors['verificationCode'],
+    ).toBe('请输入短信验证码');
   });
 
   it('手机号、姓名与规则确认', () => {

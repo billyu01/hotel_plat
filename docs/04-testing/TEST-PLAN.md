@@ -98,6 +98,10 @@
 | TC-ORDER-13 | 并发重复点击 | 同键 10 并发 | 仅 1 单；其余返回同一订单或冲突，无重复数据 | P0 | 并发 |
 | TC-ORDER-14 | 超长请求体 | >256KB | 413/400，服务不崩溃 | P2 | 安全 |
 | TC-ORDER-15 | 畸形 JSON | `{bad` | 400；错误体含 requestId | P2 | 安全 |
+| TC-ORDER-16 | 验证码发送 | 合法手机号 POST /api/auth/guest/code | 200；`expiresInSec=300`、demoCode=123456；不明文入库 | P0 | 集成+黑盒 |
+| TC-ORDER-17 | 验证码缺失/错误/过期/已使用 | 分别下单 | 400 VALIDATION_ERROR；不建单、不占库存 | P0 | 集成 |
+| TC-ORDER-18 | 验证码一次性 | 正确码成功下单后再用同码 | 第二次 400；验证码消费 | P0 | 集成 |
+| TC-ORDER-19 | 验证码限流/重发 | 1 分钟 6 次请求 | 第 6 次 429；重发覆盖旧码 | P1 | 安全 |
 
 ### 5.3 查单与取消（FR-05、FR-06）
 
@@ -314,7 +318,7 @@
 - `apps/server/app/masks.py` + `security.py`：遮罩长度边界（短证件号）、AES-GCM 加密解密回环。
 - `apps/server/app/services/*`：事务回滚、条件更新 changes、事件与审计同事务。
 - SQL：全部参数化；动态筛选白名单；无字符串拼接用户输入。
-- 覆盖率：`pnpm test:coverage`（pytest-cov），领域层行 ≥80%、分支 ≥75%；未覆盖分支逐条说明（实测行 92.29%、分支 78.98%）。
+- 覆盖率：`pnpm test:coverage`（pytest-cov），领域层行 ≥80%、分支 ≥75%；未覆盖分支逐条说明（实测行 92.47%、分支 78.89%）。
 
 ## 8. 缺陷分级与处理
 

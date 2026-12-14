@@ -21,7 +21,8 @@ from app.services.audit import ORDER_EVENT_TYPES, Actor, record_order_event
 from app.services.catalog import sellable_rooms
 from app.services.orders import create_order
 
-from .helpers import login
+from .helpers import create_order as create_order_api
+from .helpers import issue_verification_code, login, order_verification_code
 
 ID_NO = "110101199001011234"
 
@@ -42,7 +43,7 @@ def _order_payload(catalog: dict[str, Any], code: str = "woodland_king", **overr
 
 
 def _create(api: TestClient, catalog: dict[str, Any], code: str = "woodland_king", **overrides: Any) -> dict[str, Any]:
-    response = api.post("/api/orders", json=_order_payload(catalog, code, **overrides))
+    response = create_order_api(api, _order_payload(catalog, code, **overrides))
     assert response.status_code == 201, response.text
     return response.json()["order"]
 
@@ -171,6 +172,7 @@ def test_overdue_check_in_occupies_today_and_checkout_releases(
         child_count=0,
         guest_name="逾期客人",
         phone="13800138000",
+        verification_code=issue_verification_code(db, config, previous, "13800138000"),
     )
     room_id = seeded["catalog"]["woodland_king"]["room_ids"][0]
     actor = Actor.staff(int(seeded["staff"]["front_desk"]), "沈知夏")
@@ -265,6 +267,7 @@ def test_active_order_room_unique_index(db: Database, config: Config, seeded: di
         child_count=0,
         guest_name="林晚",
         phone="13800138000",
+        verification_code=issue_verification_code(db, config, now, "13800138000"),
     )
     second = create_order(
         db,
@@ -278,6 +281,7 @@ def test_active_order_room_unique_index(db: Database, config: Config, seeded: di
         child_count=0,
         guest_name="陈屿",
         phone="13900139000",
+        verification_code=issue_verification_code(db, config, now, "13900139000"),
     )
     first_id = int(db.scalar("SELECT id FROM orders WHERE order_no=?", (first["orderNo"],)))
     second_id = int(db.scalar("SELECT id FROM orders WHERE order_no=?", (second["orderNo"],)))
@@ -540,6 +544,7 @@ def test_rate_limit_disabled_in_development(db: Database, config: Config, clock:
                     "childCount": 0,
                     "guestName": "林晚",
                     "phone": "13800138000",
+                    "verificationCode": order_verification_code(client, "13800138000"),
                 },
             )
             assert response.status_code in {201, 409, 404}, response.text

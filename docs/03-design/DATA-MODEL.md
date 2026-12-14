@@ -53,6 +53,15 @@ CREATE TABLE IF NOT EXISTS staff_sessions (
 CREATE INDEX IF NOT EXISTS idx_sessions_staff ON staff_sessions(staff_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires ON staff_sessions(expires_at);
 
+CREATE TABLE IF NOT EXISTS guest_verifications (
+  phone       TEXT PRIMARY KEY,
+  code_hash   TEXT NOT NULL,
+  expires_at  TEXT NOT NULL,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL,
+  consumed_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS room_types (
   id                INTEGER PRIMARY KEY AUTOINCREMENT,
   code              TEXT NOT NULL UNIQUE,
@@ -210,8 +219,9 @@ PRAGMA user_version = 2;
 8. **审计必达**：所有写操作（宾客/员工/系统）均产生 `order_events`（订单相关，类型必须在固定集合内）与 `audit_logs`（管理动作）；同一事务提交。
 9. **幂等**：相同 `idempotency_key` 的下单请求返回同一订单；唯一索引兜底。
 10. **编号唯一**：`order_no = 'YJ' + yyyymmdd + 6 位序号`，`daily_order_seq` 原子自增（在写事务内）。
-11. **入住唯一**：`order_rooms` 的部分唯一索引保证同一房间最多一个未释放分配；入住时房间状态条件更新 `WHERE status='available'` 必须成功。
-12. **会话可撤销**：每次员工请求校验 `staff_sessions.jti` 存在、未过期、未撤销；登出写入 `revoked_at`。
+11. **预定验证码**：创建订单必须消费一个有效、未过期、未使用的手机号验证码；验证码单次使用，库存失败时随事务回滚不消费；验证码只存哈希。
+12. **入住唯一**：`order_rooms` 的部分唯一索引保证同一房间最多一个未释放分配；入住时房间状态条件更新 `WHERE status='available'` 必须成功。
+13. **会话可撤销**：每次员工请求校验 `staff_sessions.jti` 存在、未过期、未撤销；登出写入 `revoked_at`。
 
 ## 5. 关键查询
 

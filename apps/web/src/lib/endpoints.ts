@@ -4,6 +4,8 @@ import type {
   CheckOutInput,
   DailyReportResponse,
   DashboardData,
+  GuestCodeInput,
+  GuestCodeResponse,
   LoginInput,
   LoginResponse,
   OrderDetail,
@@ -83,6 +85,12 @@ export function getAvailability(params: AvailabilityParams): Promise<Availabilit
       roomCount: params.roomCount,
     })}`,
   );
+}
+
+/** 预定前发送手机号验证码；演示环境会在响应里返回固定演示码。 */
+export function requestGuestCode(phone: string): Promise<GuestCodeResponse> {
+  const input: GuestCodeInput = { phone: phone.trim() };
+  return apiFetch('/auth/guest/code', { method: 'POST', json: input });
 }
 
 export function createOrder(

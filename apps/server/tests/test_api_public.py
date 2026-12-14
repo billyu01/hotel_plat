@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from app.config import Config
 from app.db import Database
 
-from .helpers import set_rate
+from .helpers import create_order, issue_verification_code, order_verification_code, set_rate
 
 ORDER_NO_RE = re.compile(r"^YJ\d{14}$")
 
@@ -120,7 +120,7 @@ def test_availability_reason_sold_out(api: TestClient, db: Database, seeded: dic
     harbor = seeded["catalog"]["harbor_twin"]
     for room_id in harbor["room_ids"][1:]:
         db.execute("UPDATE rooms SET status='maintenance' WHERE id=?", (room_id,))
-    first = api.post("/api/orders", json=_payload(seeded["catalog"], "harbor_twin"))
+    first = create_order(api, _payload(seeded["catalog"], "harbor_twin"))
     assert first.status_code == 201
     response = api.get("/api/availability", params={"checkIn": "2026-12-20", "checkOut": "2026-12-21"})
     item = next(item for item in response.json()["items"] if item["roomType"]["code"] == "harbor_twin")
@@ -158,7 +158,7 @@ def test_availability_count_validation(api: TestClient) -> None:
 
 
 def test_create_order_success(api: TestClient, seeded: dict[str, Any]) -> None:
-    response = api.post("/api/orders", json=_payload(seeded["catalog"]))
+    response = create_order(api, _payload(seeded["catalog"]))
     assert response.status_code == 201
     order = response.json()["order"]
     assert ORDER_NO_RE.fullmatch(order["orderNo"])
@@ -179,11 +179,11 @@ def test_create_order_sold_out(db: Database, config: Config, now: Any, api: Test
     harbor = seeded["catalog"]["harbor_twin"]
     for room_id in harbor["room_ids"][1:]:
         db.execute("UPDATE rooms SET status='maintenance' WHERE id=?", (room_id,))
-    first = api.post("/api/orders", json=_payload(seeded["catalog"], "harbor_twin"))
+    first = create_order(api, _payload(seeded["catalog"], "harbor_twin"))
     assert first.status_code == 201
-    second = api.post(
-        "/api/orders",
-        json=_payload(seeded["catalog"], "harbor_twin", guestName="陈屿", phone="13900139000"),
+    second = create_order(
+        api,
+        _payload(seeded["catalog"], "harbor_twin", guestName="陈屿", phone="13900139000"),
     )
     assert second.status_code == 409
     assert second.json()["error"]["code"] == "SOLD_OUT"
@@ -193,16 +193,18 @@ def test_create_order_sold_out(db: Database, config: Config, now: Any, api: Test
 def test_create_order_stop_sell(api: TestClient, db: Database, seeded: dict[str, Any]) -> None:
     woodland = seeded["catalog"]["woodland_king"]
     set_rate(db, woodland["id"], date(2026, 12, 20), 68800, stop_sell=1)
-    response = api.post("/api/orders", json=_payload(seeded["catalog"]))
+    response = create_order(api, _payload(seeded["catalog"]))
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "STOP_SELL"
 
 
 def test_create_order_idempotency_replay(api: TestClient, db: Database, seeded: dict[str, Any]) -> None:
     headers = {"Idempotency-Key": "550e8400-e29b-41d4-a716-446655440000"}
-    first = api.post("/api/orders", json=_payload(seeded["catalog"]), headers=headers)
-    second = api.post("/api/orders", json=_payload(seeded["catalog"]), headers=headers)
-    third = api.post("/api/orders", json=_payload(seeded["catalog"]), headers=headers)
+    payload = _payload(seeded["catalog"])
+    payload["verificationCode"] = order_verification_code(api, payload["phone"])
+    first = api.post("/api/orders", json=payload, headers=headers)
+    second = api.post("/api/orders", json=payload, headers=headers)
+    third = api.post("/api/orders", json=payload, headers=headers)
     assert first.status_code == 201
     assert "Idempotent-Replay" not in first.headers
     assert second.status_code == 200
@@ -234,7 +236,9 @@ def test_create_order_validation(api: TestClient, seeded: dict[str, Any]) -> Non
     ]
     for overrides in cases:
         api.app.state.rate_limiter.reset()
-        response = api.post("/api/orders", json=_payload(seeded["catalog"], **overrides))
+        payload = _payload(seeded["catalog"], **overrides)
+        payload["verificationCode"] = "123456"
+        response = api.post("/api/orders", json=payload)
         assert response.status_code in {400, 404}, overrides
         body = response.json()
         assert "requestId" in body
@@ -244,7 +248,7 @@ def test_create_order_validation(api: TestClient, seeded: dict[str, Any]) -> Non
 def test_create_order_invalid_idempotency_key(api: TestClient, seeded: dict[str, Any]) -> None:
     response = api.post(
         "/api/orders",
-        json=_payload(seeded["catalog"]),
+        json=_payload(seeded["catalog"], verificationCode="123456"),
         headers={"Idempotency-Key": "bad key!"},
     )
     assert response.status_code == 400
@@ -252,7 +256,7 @@ def test_create_order_invalid_idempotency_key(api: TestClient, seeded: dict[str,
 
 
 def test_lookup_order_success_and_masking(api: TestClient, seeded: dict[str, Any]) -> None:
-    created = api.post("/api/orders", json=_payload(seeded["catalog"])).json()["order"]
+    created = create_order(api, _payload(seeded["catalog"])).json()["order"]
     response = api.post(
         "/api/orders/lookup", json={"orderNo": created["orderNo"], "phone": "13800138000"}
     )
@@ -266,7 +270,7 @@ def test_lookup_order_success_and_masking(api: TestClient, seeded: dict[str, Any
 
 
 def test_lookup_order_failures_are_uniform(api: TestClient, seeded: dict[str, Any]) -> None:
-    created = api.post("/api/orders", json=_payload(seeded["catalog"])).json()["order"]
+    created = create_order(api, _payload(seeded["catalog"])).json()["order"]
     wrong_phone = api.post(
         "/api/orders/lookup", json={"orderNo": created["orderNo"], "phone": "13900139000"}
     )
@@ -281,7 +285,7 @@ def test_lookup_order_failures_are_uniform(api: TestClient, seeded: dict[str, An
 
 
 def test_lookup_normalizes_order_no(api: TestClient, seeded: dict[str, Any]) -> None:
-    created = api.post("/api/orders", json=_payload(seeded["catalog"])).json()["order"]
+    created = create_order(api, _payload(seeded["catalog"])).json()["order"]
     response = api.post(
         "/api/orders/lookup",
         json={"orderNo": f"  {created['orderNo'].lower()}  ", "phone": "13800138000"},
@@ -295,7 +299,7 @@ def test_guest_cancel_before_check_in_releases_inventory(
     harbor = seeded["catalog"]["harbor_twin"]
     for room_id in harbor["room_ids"][1:]:
         db.execute("UPDATE rooms SET status='maintenance' WHERE id=?", (room_id,))
-    created = api.post("/api/orders", json=_payload(seeded["catalog"], "harbor_twin")).json()["order"]
+    created = create_order(api, _payload(seeded["catalog"], "harbor_twin")).json()["order"]
     before = api.get("/api/availability", params={"checkIn": "2026-12-20", "checkOut": "2026-12-21"})
     before_item = next(item for item in before.json()["items"] if item["roomType"]["code"] == "harbor_twin")
     assert before_item["availableRooms"] == 0
@@ -313,9 +317,9 @@ def test_guest_cancel_before_check_in_releases_inventory(
 
 
 def test_guest_cannot_cancel_on_check_in_day(api: TestClient, seeded: dict[str, Any]) -> None:
-    order = api.post(
-        "/api/orders",
-        json=_payload(seeded["catalog"], checkIn="2026-12-14", checkOut="2026-12-16"),
+    order = create_order(
+        api,
+        _payload(seeded["catalog"], checkIn="2026-12-14", checkOut="2026-12-16"),
     ).json()["order"]
     response = api.post(
         f"/api/orders/{order['orderNo']}/cancel", json={"phone": "13800138000"}
@@ -326,7 +330,7 @@ def test_guest_cannot_cancel_on_check_in_day(api: TestClient, seeded: dict[str, 
 
 
 def test_guest_cancel_failures(api: TestClient, seeded: dict[str, Any]) -> None:
-    order = api.post("/api/orders", json=_payload(seeded["catalog"])).json()["order"]
+    order = create_order(api, _payload(seeded["catalog"])).json()["order"]
     wrong_phone = api.post(
         f"/api/orders/{order['orderNo']}/cancel", json={"phone": "13900139000"}
     )
@@ -352,9 +356,9 @@ def test_unknown_api_returns_json_404(api: TestClient) -> None:
 
 
 def test_request_id_echo_and_unicode_body(api: TestClient, seeded: dict[str, Any]) -> None:
-    response = api.post(
-        "/api/orders",
-        json=_payload(seeded["catalog"]),
+    response = create_order(
+        api,
+        _payload(seeded["catalog"]),
         headers={"X-Request-Id": "req_test_123"},
     )
     assert response.headers["X-Request-Id"] == "req_test_123"
@@ -391,17 +395,23 @@ def test_origin_validation(api: TestClient, seeded: dict[str, Any]) -> None:
     )
     assert cross.status_code == 403
     assert cross.json()["error"]["code"] == "FORBIDDEN"
-    same = api.post(
-        "/api/orders",
-        json=_payload(seeded["catalog"]),
+    same = create_order(
+        api,
+        _payload(seeded["catalog"]),
         headers={"Origin": "http://testserver"},
     )
     assert same.status_code == 201
 
 
-def test_rate_limit_orders(api: TestClient, seeded: dict[str, Any]) -> None:
+def test_rate_limit_orders(
+    api: TestClient, db: Database, config: Config, now: Any, seeded: dict[str, Any]
+) -> None:
     for _ in range(10):
-        response = api.post("/api/orders", json=_payload(seeded["catalog"]))
+        payload = _payload(seeded["catalog"])
+        payload["verificationCode"] = issue_verification_code(
+            db, config, now, payload["phone"]
+        )
+        response = api.post("/api/orders", json=payload)
         assert response.status_code in {201, 409}
     limited = api.post("/api/orders", json=_payload(seeded["catalog"]))
     assert limited.status_code == 429
@@ -429,7 +439,7 @@ def test_metrics_requires_token(api: TestClient) -> None:
 
 
 def test_metrics_counts_order_creation(api: TestClient, seeded: dict[str, Any]) -> None:
-    api.post("/api/orders", json=_payload(seeded["catalog"]))
+    create_order(api, _payload(seeded["catalog"]))
     text = api.get(
         "/api/metrics", headers={"Authorization": "Bearer metrics-token-for-tests-0001"}
     ).text
@@ -440,7 +450,7 @@ def test_create_order_ignores_unknown_fields(api: TestClient, seeded: dict[str, 
     payload = _payload(seeded["catalog"])
     payload["unknownField"] = "ignored"
     payload["roomTypeId"] = seeded["catalog"]["woodland_king"]["id"]
-    response = api.post("/api/orders", json=payload)
+    response = create_order(api, payload)
     assert response.status_code == 201
 
 
@@ -465,8 +475,9 @@ def test_availability_today_excludes_cleaning_rooms(
     assert item["available"] is False
     assert item["availableRooms"] == 0
     assert item["reason"] == "SOLD_OUT"
-    blocked = api.post(
-        "/api/orders", json=_payload(seeded["catalog"], checkIn="2026-12-14", checkOut="2026-12-15")
+    blocked = create_order(
+        api,
+        _payload(seeded["catalog"], checkIn="2026-12-14", checkOut="2026-12-15"),
     )
     assert blocked.status_code == 409
     assert blocked.json()["error"]["code"] == "SOLD_OUT"

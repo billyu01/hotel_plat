@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """屿居酒店管理系统 · 黑盒验收脚本
 
-对运行中的服务执行真实 HTTP 调用，覆盖：公开查询、下单、幂等、查单、取消、
+对运行中的服务执行真实 HTTP 调用，覆盖：公开查询、手机号验证码、下单、幂等、查单、取消、
 员工登录与权限、看板、入住、退房、无到店、员工取消、散客入住、价格日历与停售、
 健康检查、指标鉴权、SPA 回落。
 
@@ -15,7 +15,7 @@ import random
 import sys
 import time
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 import httpx
@@ -83,6 +83,16 @@ def err_code(resp: httpx.Response) -> str:
     return json_body(resp).get("error", {}).get("code", "")
 
 
+def guest_code(client: httpx.Client, phone_value: str) -> httpx.Response:
+    return client.post("/api/auth/guest/code", json={"phone": phone_value})
+
+
+def demo_code(client: httpx.Client, phone_value: str) -> str:
+    resp = guest_code(client, phone_value)
+    resp.raise_for_status()
+    return json_body(resp).get("demoCode") or ""
+
+
 def make_order(client: httpx.Client, room_type_id: int, check_in: str, check_out: str) -> dict:
     payload = {
         "roomTypeId": room_type_id,
@@ -97,6 +107,7 @@ def make_order(client: httpx.Client, room_type_id: int, check_in: str, check_out
         "specialRequests": "自动化验收",
         "arrivalTime": "18:00",
     }
+    payload["verificationCode"] = demo_code(client, payload["phone"])
     resp = client.post("/api/orders", json=payload, headers={"Idempotency-Key": str(uuid.uuid4())})
     return {"resp": resp, "payload": payload}
 
@@ -148,8 +159,13 @@ def main() -> int:
         resp = guest.get("/api/availability", params={"checkIn": far_in, "checkOut": far_out, "adultCount": 9, "roomCount": 1})
         check("人数越界 400", resp.status_code == 400, str(resp.status_code))
 
+        # ---------- 验证码 ----------
+        print("\n[2] 手机号验证码")
+        bad_code = guest_code(guest, "12800138000")
+        check("手机号非法 400", bad_code.status_code == 400 and err_code(bad_code) == "VALIDATION_ERROR", f"{bad_code.status_code} {err_code(bad_code)}")
+
         # ---------- 下单 / 幂等 / 查单 / 取消 ----------
-        print("\n[2] 下单、幂等、查单、取消")
+        print("\n[3] 下单、幂等、查单、取消")
         key = str(uuid.uuid4())
         payload = {
             "roomTypeId": room_type_id,
@@ -164,6 +180,18 @@ def main() -> int:
             "specialRequests": "自动化验收",
             "arrivalTime": "18:00",
         }
+        code_resp = guest_code(guest, payload["phone"])
+        code_body = json_body(code_resp)
+        check("发送验证码 200", code_resp.status_code == 200, f"{code_resp.status_code} {code_body}")
+        check("演示验证码 123456", code_body.get("demoCode") == "123456", str(code_body.get("demoCode")))
+        check("验证码 TTL 300 秒", code_body.get("expiresInSec") == 300, str(code_body.get("expiresInSec")))
+        check("验证码响应 no-store", code_resp.headers.get("Cache-Control") == "no-store", code_resp.headers.get("Cache-Control", ""))
+        payload["verificationCode"] = code_body.get("demoCode", "")
+
+        no_code = {k: v for k, v in payload.items() if k != "verificationCode"}
+        resp = guest.post("/api/orders", json=no_code, headers={"Idempotency-Key": str(uuid.uuid4())})
+        check("缺少验证码下单 400", resp.status_code == 400 and err_code(resp) == "VALIDATION_ERROR", f"{resp.status_code} {err_code(resp)}")
+
         resp = guest.post("/api/orders", json=payload, headers={"Idempotency-Key": key})
         order = json_body(resp).get("order", {})
         check("创建订单 201", resp.status_code == 201, f"{resp.status_code} {json_body(resp)}")
@@ -190,7 +218,7 @@ def main() -> int:
         check("重复取消 409", resp.status_code == 409 and err_code(resp) == "INVALID_STATE", f"{resp.status_code} {err_code(resp)}")
 
         # ---------- 鉴权与权限 ----------
-        print("\n[3] 登录与权限")
+        print("\n[4] 登录与权限")
         resp = staff.get("/api/staff/dashboard")
         check("未登录员工接口 401", resp.status_code == 401, str(resp.status_code))
         resp = staff.post("/api/auth/login", json={"username": "frontdesk", "password": ENV.get("SEED_FRONT_DESK_PASSWORD", "Frontdesk@2026")})
@@ -207,7 +235,7 @@ def main() -> int:
         check("看板字段齐全", all(k in dash for k in ["arrivals", "departures", "inHouse", "occupancy", "roomStatus", "trend"]), str(list(dash.keys())))
 
         # ---------- 价格日历 ----------
-        print("\n[4] 价格日历与停售")
+        print("\n[5] 价格日历与停售")
         rate_day = d(60)
         resp = manager.get("/api/staff/rates", params={"from": rate_day, "to": rate_day, "roomTypeId": room_type_id})
         cells = json_body(resp).get("items", [])
@@ -226,7 +254,7 @@ def main() -> int:
         manager.put("/api/staff/rates", json={"roomTypeId": room_type_id, "from": rate_day, "to": rate_day, "priceCents": original_price, "stopSell": False})
 
         # ---------- 入住 / 退房 ----------
-        print("\n[5] 办理入住与退房")
+        print("\n[6] 办理入住与退房")
         today_avail = json_body(guest.get("/api/availability", params={"checkIn": d(0), "checkOut": d(1), "adultCount": 2, "roomCount": 1}))
         today_rt = next((i for i in today_avail.get("items", []) if i.get("available")), None)
         if not today_rt:
@@ -264,7 +292,7 @@ def main() -> int:
                 check("退房后房间待清洁", r.get("status") == "cleaning", str(r.get("status")))
 
         # ---------- 员工取消 / 无到店 / 散客 ----------
-        print("\n[6] 员工取消、无到店、散客入住")
+        print("\n[7] 员工取消、无到店、散客入住")
         made = make_order(guest, room_type_id, d(70), d(71))
         no = json_body(made["resp"]).get("order", {}).get("orderNo", "")
         check("员工取消前置订单创建", bool(no), f"{made['resp'].status_code} {json_body(made['resp'])}")
@@ -302,7 +330,7 @@ def main() -> int:
                 created_orders.append((staff, walk.get("orderNo", ""), ""))
 
         # ---------- 可观测与静态 ----------
-        print("\n[7] 可观测与静态资源")
+        print("\n[8] 可观测与静态资源")
         resp = guest.get("/api/health")
         check("健康检查 ok", resp.status_code == 200 and json_body(resp).get("status") == "ok", f"{resp.status_code} {json_body(resp)}")
         resp = guest.get("/api/metrics")
@@ -321,7 +349,7 @@ def main() -> int:
         check("安全响应头", resp.status_code == 200 and "default-src" in csp and resp.headers.get("x-frame-options") == "DENY", f"{resp.status_code} csp={bool(csp)}")
 
         # ---------- 清理 ----------
-        print("\n[8] 清理演示订单")
+        print("\n[9] 清理演示订单")
         for client, order_no, ph in created_orders:
             if not order_no:
                 continue

@@ -19,9 +19,9 @@
 | # | 基线要求 | 结果 | 证据 |
 |---|---|---|---|
 | 1 | `./scripts/start.sh` 一键启动，`/api/health` ok，浏览器可用；`stop.sh` 正常停止 | 通过 | `ops-backup-restore.txt`：启动 1.12s、stop/start/restore 通过；`status.sh` 实测 |
-| 2 | 5.1–5.7 全流程用 ego 浏览器真实跑通，有截图 | 通过 | 27 张截图；E2E-01~12 |
+| 2 | 5.1–5.7 全流程用 ego 浏览器真实跑通，有截图 | 通过 | 31 张截图；E2E-01~13 |
 | 3 | FR-01~FR-20 有实现与测试；NFR-01~NFR-11 有测量 | 通过 | 本报告第 3、4 节；`TEST-REPORT.md` |
-| 4 | 单元、集成、黑盒通过；覆盖率达标；并发防超卖通过 | 通过 | pytest 233、覆盖率行 92.29%/分支 78.98%；黑盒 52/52（3 次）；50 并发仅 1 单 |
+| 4 | 单元、集成、黑盒通过；覆盖率达标；并发防超卖通过 | 通过 | pytest 251、覆盖率行 92.47%/分支 78.89%；黑盒 58/58（3 次）；50 并发仅 1 单 |
 | 5 | 文档齐全且一致：PRD、SRS、架构 HTML、详设、测试、部署、截图手册、验收 | 通过 | 文档清单第 6 节；评审复评 PASS |
 | 6 | 通过高级架构师、代码、测试效果独立评审，遗留有结论 | 通过 | 架构复评 PASS；详设复评 PASS；代码/测试/文档复评报告 |
 | 7 | 无 P0/P1 缺陷；P2 有记录与处理意见 | 通过 | 第 7 节缺陷表；第 8 节已知限制 |
@@ -56,7 +56,7 @@
 | 编号 | 指标 | 目标 | 实测 | 判定 |
 |---|---|---|---|---|
 | NFR-01 | 可订查询 p95（50 并发 30s） | ≤150ms | 36,224 请求 / 30s，0 失败，p95 78ms、p99 129ms | 通过 |
-| NFR-02 | 首页 LCP / 首屏 JS gzip | ≤2.5s / ≤300KB | 本地 LCP 96ms；移动 4G LCP 1.47s；JS gzip 219.5KB（首屏约 166KB） | 通过 |
+| NFR-02 | 首页 LCP / 首屏 JS gzip | ≤2.5s / ≤300KB | 本地 LCP 96ms；移动 4G LCP 1.47s；JS gzip 220.9KB（首屏约 166KB） | 通过 |
 | NFR-03 | 最后一间房 50 并发仅 1 单 | 1 成功 | 真实 HTTP + 文件型 SQLite 10 轮：每轮 1 成功 / 49 SOLD_OUT、可售归零；同键 20 并发 1 单 + 19 重放 | 通过 |
 | NFR-04 | RSS / 空闲 CPU / 数据 | ≤200MB / ≤3% / ≤50MB | 10 分钟稳态 22.0MB/0.17%（最大 73.0MB/3.6%）；负载后 83.6MB；DB 约 336KB（328KiB） | 通过 |
 | NFR-05 | 安全（密码/会话/鉴权/限流/PII/头） | 全部满足 | scrypt、HttpOnly+SameSite、jti 撤销、Origin 校验、限流、AES-GCM、CSP | 通过 |
@@ -65,18 +65,18 @@
 | NFR-08 | WAL/事务/备份恢复 | 可恢复 | WAL、BEGIN IMMEDIATE；backup 约 336KB（328KiB），restore 37 单后健康 | 通过 |
 | NFR-09 | 浏览器与响应式 | Chromium/Safari、375+ | Chromium 实测 375/390/768/1200/1440；Safari 未做真实设备回归（记录为 P2） | 部分通过（见第 8 节） |
 | NFR-10 | 可访问性 | AA 基线 | 显式 label、焦点可见、alt、状态文字、减少动效；对比度令牌分离 | 通过 |
-| NFR-11 | 可维护性 | 类型/覆盖率/契约 | mypy 通过、ruff 通过、行 92.29%/分支 78.98%、契约文档与共享类型 | 通过 |
+| NFR-11 | 可维护性 | 类型/覆盖率/契约 | mypy 通过、ruff 通过、行 92.47%/分支 78.89%、契约文档与共享类型 | 通过 |
 
 ## 5. 测试与评审结论
 
 | 项目 | 结论 | 证据 |
 |---|---|---|
-| 后端单元+集成 | 233 passed / 0 failed | `pytest-coverage.txt` |
-| 覆盖率 | 行 92.29%、分支 78.98%（汇总 89%） | 同上 |
-| 前端单测 | 38 passed | `frontend-tests.txt` |
-| 黑盒（隔离库） | 52/52，3 次重复 | `blackbox.txt` |
+| 后端单元+集成 | 251 passed / 0 failed | `pytest-coverage.txt` |
+| 覆盖率 | 行 92.47%、分支 78.89%（汇总 90%） | 同上 |
+| 前端单测 | 42 passed | `frontend-tests.txt` |
+| 黑盒（隔离库） | 58/58，3 次重复 | `blackbox.txt` |
 | 并发 | 真实 HTTP 10 轮：每轮 1 成功/49 SOLD_OUT；同键 20 并发 1 单+19 重放 | `concurrency-http.json` |
-| E2E | 12 条旅程、27 张真实截图 | `docs/assets/screenshots/` |
+| E2E | 13 条旅程、31 张真实截图 | `docs/assets/screenshots/` |
 | 性能 | 30s/50c p95 78ms、0 失败；4G LCP 1.47s | `perf-ab-availability-50c-30s.txt`、`lcp-4g.json` |
 | 备份恢复 | 恢复 37 单，健康 ok | `ops-backup-restore.txt` |
 | 架构评审 | 复审 PASS（P1 4/4 关闭，P0=0） | `REVIEW-ARCHITECTURE-RECHECK.md` |
@@ -97,7 +97,7 @@
 | 测试 | `docs/04-testing/TEST-PLAN.md`、`TEST-REPORT.md`、`evidence/*` |
 | 部署/手册 | `docs/05-deployment/DEPLOYMENT.md`、`USER-MANUAL.md`、`ASSETS.md` |
 | 验收 | 本报告与 6 份独立评审/复评报告 |
-| 截图 | `docs/assets/screenshots/` 27 张 |
+| 截图 | `docs/assets/screenshots/` 31 张 |
 
 ## 7. 缺陷与修复
 

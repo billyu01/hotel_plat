@@ -112,6 +112,7 @@ def create_order_route(
         child_count=payload.child_count,
         guest_name=payload.guest_name,
         phone=payload.phone,
+        verification_code=payload.verification_code,
         email=payload.email,
         special_requests=payload.special_requests,
         arrival_time=payload.arrival_time,

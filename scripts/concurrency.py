@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """HTTP + 文件型 SQLite 并发防超卖验收。
 
+每个下单请求先使用唯一手机号获取验证码（验证码一次消费），再携带验证码下单。
 对隔离服务（18082）执行多轮：先把某房型某晚填到只剩 1 间，再 50 个并发下单，
 断言仅 1 单成功、其余 SOLD_OUT；另做同幂等键 20 并发，断言只产生 1 单。
 用法：.venv/bin/python scripts/concurrency.py [BASE_URL]
@@ -30,6 +31,10 @@ def phone() -> str:
 
 
 async def create(client: httpx.AsyncClient, room_type_id: int, check_in: str, check_out: str, key: str | None = None) -> httpx.Response:
+    guest_phone = phone()
+    code_response = await client.post("/api/auth/guest/code", json={"phone": guest_phone})
+    code_response.raise_for_status()
+    verification_code = code_response.json()["demoCode"]
     return await client.post(
         "/api/orders",
         json={
@@ -40,7 +45,8 @@ async def create(client: httpx.AsyncClient, room_type_id: int, check_in: str, ch
             "adultCount": 2,
             "childCount": 0,
             "guestName": "并发验收",
-            "phone": phone(),
+            "phone": guest_phone,
+            "verificationCode": verification_code,
         },
         headers={"Idempotency-Key": key or str(uuid.uuid4())},
     )

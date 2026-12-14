@@ -15,7 +15,7 @@ from app.services.audit import Actor
 from app.services.catalog import sellable_rooms
 from app.services.orders import create_order, create_order_result
 
-from .helpers import seed_catalog, seed_staff
+from .helpers import issue_verification_code, seed_catalog, seed_staff
 
 NOW = datetime(2026, 12, 14, 3, 20, tzinfo=UTC)
 
@@ -36,6 +36,7 @@ def _create(
     check_in: str = "2026-12-20",
     check_out: str = "2026-12-21",
     room_count: int = 1,
+    verification_code: str | None = None,
 ) -> dict[str, Any]:
     return create_order(
         db,
@@ -49,6 +50,8 @@ def _create(
         child_count=0,
         guest_name="林晚",
         phone=phone,
+        verification_code=verification_code
+        or issue_verification_code(db, config, NOW, phone),
         idempotency_key=idempotency_key,
     )
 
@@ -58,11 +61,21 @@ def test_fifty_threads_compete_for_last_room(config: Config) -> None:
     seed_staff(db)
     catalog = seed_catalog(db, room_counts={"woodland_king": 1})
     barrier = threading.Barrier(50)
+    phones = [f"138{index:08d}" for index in range(50)]
+    codes = {
+        phone: issue_verification_code(db, config, NOW, phone) for phone in phones
+    }
 
     def attempt(index: int) -> str:
         barrier.wait()
         try:
-            _create(db, config, catalog, phone=f"138{index:08d}")
+            _create(
+                db,
+                config,
+                catalog,
+                phone=phones[index],
+                verification_code=codes[phones[index]],
+            )
             return "ok"
         except AppError as exc:
             return exc.code
@@ -92,6 +105,7 @@ def test_same_idempotency_key_twenty_threads_one_order(config: Config) -> None:
     seed_staff(db)
     catalog = seed_catalog(db)
     barrier = threading.Barrier(20)
+    code = issue_verification_code(db, config, NOW, "13800138000")
 
     def attempt(index: int) -> tuple[str, bool] | str:
         del index
@@ -109,6 +123,7 @@ def test_same_idempotency_key_twenty_threads_one_order(config: Config) -> None:
                 child_count=0,
                 guest_name="林晚",
                 phone="13800138000",
+                verification_code=code,
                 idempotency_key="550e8400-e29b-41d4-a716-446655440000",
             )
             return result.order["orderNo"], result.replayed

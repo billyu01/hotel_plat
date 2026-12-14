@@ -100,10 +100,20 @@ export interface CreateOrderInput {
   childCount: number;
   guestName: string;
   phone: string;
+  verificationCode: string;
   email?: string;
   specialRequests?: string;
   arrivalTime?: string;
   idempotencyKey?: string;
+}
+
+export interface GuestCodeInput {
+  phone: string;
+}
+
+export interface GuestCodeResponse {
+  expiresInSec: number;
+  demoCode: string | null;
 }
 
 export interface OrderLookupInput {

@@ -12,13 +12,29 @@ from typing import Any
 from app.config import Config
 from app.dates import each_night, iso_now, nights_between, today_shanghai, validate_stay_range
 from app.db import Database
-from app.errors import capacity_exceeded, invalid_state, order_not_found, sold_out, stop_sell
+from app.errors import (
+    capacity_exceeded,
+    invalid_state,
+    order_not_found,
+    sold_out,
+    stop_sell,
+    validation_error,
+)
 from app.identity import next_order_no, normalize_idempotency_key, normalize_order_no
 from app.masks import mask_phone
 from app.metrics import ORDERS_CREATED
 from app.order_state import guest_cancel_allowed, staff_cancel_allowed
 from app.services.audit import EVENT_LABELS, Actor, record_audit, record_order_event
 from app.services.catalog import evaluate_room_type, get_room_type_row
+from app.services.guest_verification import (
+    MAX_ATTEMPTS,
+    MSG_INVALID,
+    MSG_TOO_MANY,
+    MSG_WRONG,
+    GuestCodeMismatch,
+    consume_guest_code,
+    record_failed_attempt,
+)
 from app.validation import (
     validate_arrival_time,
     validate_email,
@@ -219,6 +235,7 @@ def create_order_result(
     child_count: int,
     guest_name: str,
     phone: str,
+    verification_code: str | None = None,
     email: str | None = None,
     special_requests: str | None = None,
     arrival_time: str | None = None,
@@ -282,6 +299,11 @@ def create_order_result(
                 raise stop_sell()
             if result.reason == "SOLD_OUT":
                 raise sold_out()
+            # 库存校验通过后才校验并一次性消费验证码；失败会随事务一起回滚。
+            if source == "web":
+                if not verification_code:
+                    raise validation_error(MSG_INVALID)
+                consume_guest_code(db, config, now, phone_value, verification_code)
             order_no = next_order_no(db, today)
             cursor = db.execute(
                 """
@@ -345,6 +367,10 @@ def create_order_result(
             return CreateOrderResult(
                 build_order_detail(db, row, today, staff_view=False), replayed=False
             )
+    except GuestCodeMismatch as exc:
+        # 订单事务已回滚（验证码未消费），失败次数独立累计。
+        attempts = record_failed_attempt(db, phone_value, exc.code_hash)
+        raise validation_error(MSG_TOO_MANY if attempts >= MAX_ATTEMPTS else MSG_WRONG) from None
     except sqlite3.IntegrityError:
         if key is not None:
             existing = get_order_row_by_idempotency(db, key)
@@ -368,6 +394,7 @@ def create_order(
     child_count: int,
     guest_name: str,
     phone: str,
+    verification_code: str | None = None,
     email: str | None = None,
     special_requests: str | None = None,
     arrival_time: str | None = None,
@@ -388,6 +415,7 @@ def create_order(
         child_count=child_count,
         guest_name=guest_name,
         phone=phone,
+        verification_code=verification_code,
         email=email,
         special_requests=special_requests,
         arrival_time=arrival_time,

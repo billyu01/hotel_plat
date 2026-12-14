@@ -163,4 +163,14 @@ CREATE TABLE IF NOT EXISTS daily_order_seq (
   next_seq INTEGER NOT NULL
 );
 
+-- 宾客手机号验证码：只保存 HMAC 摘要，成功下单后标记一次性消费。
+CREATE TABLE IF NOT EXISTS guest_verifications (
+  phone       TEXT PRIMARY KEY,
+  code_hash   TEXT NOT NULL,
+  expires_at  TEXT NOT NULL,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL,
+  consumed_at TEXT
+);
+
 PRAGMA user_version = 2;

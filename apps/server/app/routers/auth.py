@@ -7,11 +7,13 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.config import Config
-from app.dependencies import COOKIE_NAME, StaffContext, limit_login, require_staff
+from app.dependencies import COOKIE_NAME, StaffContext, limit_guest_code, limit_login, require_staff
 from app.errors import unauthorized
-from app.schemas import LoginInput
+from app.schemas import GuestCodeInput, LoginInput
 from app.security import verify_session_token
 from app.services.auth import authenticate, issue_session, revoke_session
+from app.services.guest_verification import issue_guest_code
+from app.validation import validate_phone
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -53,6 +55,23 @@ def login(payload: LoginInput, request: Request, response: Response) -> dict[str
     )
     response.headers["Cache-Control"] = "no-store"
     return {"user": user}
+
+
+@router.post("/guest/code")
+def guest_code(payload: GuestCodeInput, request: Request, response: Response) -> dict[str, Any]:
+    """发送宾客手机号验证码；demo provider 在响应中返回演示验证码。"""
+    config: Config = request.app.state.config
+    phone = validate_phone(payload.phone)
+    limit_guest_code(request, config, request.app.state.rate_limiter)
+    result = issue_guest_code(
+        request.app.state.db,
+        config,
+        request.app.state.clock(),
+        request.app.state.sms_sender,
+        phone,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @router.post("/logout", status_code=204)

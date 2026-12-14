@@ -6,6 +6,7 @@ import { yuanToCents } from './format';
 export type FieldErrors = Record<string, string>;
 
 export const PHONE_REGEX = /^1[3-9]\d{9}$/;
+export const VERIFICATION_CODE_REGEX = /^\d{6}$/;
 export const GUEST_NAME_REGEX = /^[\u4e00-\u9fa5A-Za-z·\s]+$/;
 
 /** 把 zod 错误压成「字段 → 第一条错误」，便于就地展示。 */
@@ -81,6 +82,11 @@ export const bookingFieldsSchema = z.object({
     .max(30, '姓名最多 30 个字符')
     .regex(GUEST_NAME_REGEX, '姓名只能包含中英文、空格与间隔号'),
   phone: z.string().trim().regex(PHONE_REGEX, '请输入 11 位手机号'),
+  verificationCode: z
+    .string()
+    .trim()
+    .min(1, '请输入短信验证码')
+    .regex(VERIFICATION_CODE_REGEX, '验证码为 6 位数字'),
   email: z
     .string()
     .trim()
@@ -96,6 +102,7 @@ export const bookingFieldsSchema = z.object({
 export interface BookingFormValues {
   guestName: string;
   phone: string;
+  verificationCode: string;
   email: string;
   arrivalTime: string;
   specialRequests: string;

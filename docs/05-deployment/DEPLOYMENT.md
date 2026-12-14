@@ -76,6 +76,9 @@ cd hotel_plat
 | `SEED_FRONT_DESK_PASSWORD` | `Frontdesk@2026` | 首次建库写入的前台密码 |
 | `SEED_MANAGER_PASSWORD` | `Manager@2026` | 首次建库写入的店长密码 |
 | `SEED_DEMO` | `true` | 首次建库是否写入演示数据 |
+| `SMS_PROVIDER` | `demo` | 验证码发送通道；目前仅 demo，接入短信服务时扩展 |
+| `SMS_DEMO_CODE` | `123456` | 演示环境固定验证码；生产接真实短信后可忽略 |
+| `SMS_CODE_TTL_SECONDS` | `300` | 验证码有效期（秒） |
 | `BOOKING_WINDOW_DAYS` | `365` | 预定窗口天数 |
 
 > `.env` 权限应为 600；不要提交到版本库。生产环境修改初始密码后，需删除数据库重建或直接更新 `staff_users.password_hash`。
@@ -169,6 +172,7 @@ curl -H "Authorization: Bearer ${METRICS_TOKEN}" http://127.0.0.1:8080/api/metri
 ## 8. 生产加固清单
 
 - [ ] 替换 `.env` 中 `SESSION_SECRET`、`METRICS_TOKEN`、`PII_KEY` 与两个初始密码。
+- [ ] **接入真实短信服务并替换 `SMS_PROVIDER=demo`**；demo 通道验证码固定为 123456，仅可用于演示。
 - [ ] 使用 Nginx/Caddy 终止 TLS，设置 `COOKIE_SECURE=true`，仅暴露 443。
 - [ ] 若通过反代访问，设置 `TRUST_PROXY=true`，并让反代传递 `X-Forwarded-For`。
 - [ ] 系统防火墙只开放 443；不直接暴露 8080。

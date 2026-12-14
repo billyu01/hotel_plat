@@ -10,18 +10,25 @@ import {
 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AvailabilityItem, OrderDetail } from '@hotel/contract';
-import { createOrder, getAvailability, getRoomType } from '../../lib/endpoints';
+import { createOrder, getAvailability, getRoomType, requestGuestCode } from '../../lib/endpoints';
 import { queryKeys } from '../../lib/queryKeys';
 import { buildStayQuery, parseStayParams, roomTypeIdFromParam } from '../../lib/stay';
 import { formatDateCN, nightsBetween } from '../../lib/dates';
 import { formatMoney } from '../../lib/format';
-import { hasErrors, validateBookingForm, validateStay, type FieldErrors } from '../../lib/validation';
+import {
+  PHONE_REGEX,
+  hasErrors,
+  validateBookingForm,
+  validateStay,
+  type FieldErrors,
+} from '../../lib/validation';
 import { ApiError, errorMessage, mapServerDetails } from '../../lib/api';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { EditorialImage, PriceBreakdown } from '../../components/ui/Display';
 import { Button } from '../../components/ui/Button';
 import {
   CheckboxField,
+  FieldShell,
   SelectField,
   TextField,
   TextareaField,
@@ -32,14 +39,37 @@ import { arrivalTimeOptions } from '../../lib/dates';
 import { UNAVAILABLE_REASON_LABEL } from '../../lib/status';
 import { useToast } from '../../components/ui/Toast';
 import { fallbackRoomImage, resolveRoomImage } from '../../lib/roomAssets';
+import { cn } from '../../lib/cn';
 
 interface BookingDefaults {
   guestName: string;
   phone: string;
+  verificationCode: string;
   email: string;
   arrivalTime: string;
   specialRequests: string;
   agreeRules: boolean;
+}
+
+interface GuestCodeStatus {
+  tone: 'success' | 'error';
+  text: string;
+}
+
+/** 验证码输入沿用字段组件的视觉，单独实现是为了让按钮与输入框同一行。 */
+const codeInputClass =
+  'h-12 w-full rounded-[2px] border bg-paper px-3.5 text-[15px] tracking-[0.2em] text-ink transition-colors duration-150 placeholder:tracking-normal placeholder:text-muted/70 focus:border-brass focus:outline-none disabled:cursor-not-allowed disabled:bg-sand/70 disabled:text-muted';
+
+/** 短信接口失败文案：业务错误用服务端原文，429 额外提示可重试时间。 */
+function guestCodeErrorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 429) {
+    const retry =
+      error.retryAfterSec && error.retryAfterSec > 0
+        ? `（约 ${error.retryAfterSec} 秒后可重试）`
+        : '';
+    return `${errorMessage(error)}${retry}`;
+  }
+  return errorMessage(error);
 }
 
 function createIdempotencyKey(): string {
@@ -64,6 +94,7 @@ export function BookingPage() {
   const [values, setValues] = useState<BookingDefaults>({
     guestName: '',
     phone: '',
+    verificationCode: '',
     email: '',
     arrivalTime: '',
     specialRequests: '',
@@ -72,7 +103,10 @@ export function BookingPage() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState<string>('');
   const [requestId, setRequestId] = useState<string>('');
+  const [codeStatus, setCodeStatus] = useState<GuestCodeStatus | null>(null);
+  const [demoChannel, setDemoChannel] = useState(true);
   const idempotencyKey = useRef<string>(createIdempotencyKey());
+  const phoneRef = useRef<string>('');
   const formRef = useRef<HTMLFormElement>(null);
 
   const roomQuery = useQuery({
@@ -118,6 +152,7 @@ export function BookingPage() {
           childCount: stay.childCount,
           guestName: values.guestName.trim(),
           phone: values.phone.trim(),
+          verificationCode: values.verificationCode.trim(),
           ...(values.email.trim() ? { email: values.email.trim() } : {}),
           ...(values.arrivalTime ? { arrivalTime: values.arrivalTime } : {}),
           ...(values.specialRequests.trim()
@@ -149,6 +184,15 @@ export function BookingPage() {
         window.setTimeout(() => {
           if (firstField) document.getElementById(firstField)?.focus();
         }, 0);
+      } else if (
+        error instanceof ApiError &&
+        error.code === 'VALIDATION_ERROR' &&
+        error.message.includes('验证码')
+      ) {
+        // 后端校验失败时可能只返回 message、不带字段明细，这里就地挂到验证码输入框。
+        setErrors((current) => ({ ...current, verificationCode: error.message }));
+        setServerError('');
+        window.setTimeout(() => document.getElementById('verificationCode')?.focus(), 0);
       } else {
         setServerError(errorMessage(error));
       }
@@ -172,14 +216,67 @@ export function BookingPage() {
     },
   });
 
+  const codeMutation = useMutation({
+    mutationFn: (phone: string) => requestGuestCode(phone),
+    onSuccess: (data, phone) => {
+      setDemoChannel(data.demoCode !== null);
+      // 手机号在请求期间被改过时，丢弃这次结果，避免旧号码的验证码提示留在页面上。
+      if (phone !== phoneRef.current.trim()) return;
+      const minutes = Math.max(1, Math.round(data.expiresInSec / 60));
+      setCodeStatus({
+        tone: 'success',
+        text: data.demoCode
+          ? `验证码已发送（演示码 ${data.demoCode}），${minutes} 分钟内有效`
+          : '验证码已发送，请查看短信',
+      });
+    },
+    onError: (error, phone) => {
+      if (phone !== phoneRef.current.trim()) return;
+      setCodeStatus({ tone: 'error', text: guestCodeErrorMessage(error) });
+    },
+  });
+
   const update = <K extends keyof BookingDefaults>(key: K, value: BookingDefaults[K]): void => {
-    setValues((current) => ({ ...current, [key]: value }));
+    if (key === 'phone') {
+      // 换号后旧验证码与发送状态全部失效，必须重新获取。
+      phoneRef.current = String(value);
+      setValues((current) => ({ ...current, phone: String(value), verificationCode: '' }));
+      setErrors((current) => {
+        const next = { ...current };
+        delete next['phone'];
+        delete next['verificationCode'];
+        return next;
+      });
+      setCodeStatus(null);
+      codeMutation.reset();
+    } else {
+      setValues((current) => ({ ...current, [key]: value }));
+      setErrors((current) => {
+        const next = { ...current };
+        delete next[key as string];
+        return next;
+      });
+    }
+    setServerError('');
+  };
+
+  const requestCode = (): void => {
+    if (codeMutation.isPending) return;
+    const phone = values.phone.trim();
+    if (!PHONE_REGEX.test(phone)) {
+      setErrors((current) => ({ ...current, phone: '请输入 11 位手机号' }));
+      setCodeStatus(null);
+      window.setTimeout(() => document.getElementById('phone')?.focus(), 0);
+      return;
+    }
+    phoneRef.current = values.phone;
     setErrors((current) => {
       const next = { ...current };
-      delete next[key as string];
+      delete next['phone'];
       return next;
     });
-    setServerError('');
+    setCodeStatus(null);
+    codeMutation.mutate(phone);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -405,6 +502,78 @@ export function BookingPage() {
                   onChange={(event) => update('email', event.target.value)}
                   error={errors['email']}
                 />
+              </div>
+
+              <div>
+                <FieldShell
+                  id="verificationCode"
+                  label="验证码"
+                  required
+                  hint="6 位数字，5 分钟内有效"
+                  error={errors['verificationCode']}
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                    <input
+                      id="verificationCode"
+                      name="verificationCode"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      required
+                      placeholder="请输入 6 位数字"
+                      value={values.verificationCode}
+                      onChange={(event) =>
+                        update('verificationCode', event.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      aria-invalid={errors['verificationCode'] ? true : undefined}
+                      aria-describedby={
+                        [
+                          'verificationCode-hint',
+                          errors['verificationCode'] ? 'verificationCode-error' : '',
+                          codeStatus ? 'verificationCode-status' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ') || undefined
+                      }
+                      className={cn(
+                        codeInputClass,
+                        errors['verificationCode']
+                          ? 'border-danger'
+                          : 'border-line hover:border-moss',
+                      )}
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={requestCode}
+                      loading={codeMutation.isPending}
+                      loadingText="发送中…"
+                      className="w-full shrink-0 sm:h-12 sm:w-auto"
+                    >
+                      获取验证码
+                    </Button>
+                  </div>
+                </FieldShell>
+                <p className="mt-1.5 text-[12px] leading-5 text-subtle">
+                  {demoChannel
+                    ? '当前为演示短信通道，验证码固定 123456；正式环境将发送短信。'
+                    : '验证码将通过短信发送，请查看手机短信。'}
+                </p>
+                {codeStatus ? (
+                  <p
+                    id="verificationCode-status"
+                    role={codeStatus.tone === 'error' ? 'alert' : 'status'}
+                    aria-live="polite"
+                    className={cn(
+                      'mt-1 text-[12px] leading-5',
+                      codeStatus.tone === 'error' ? 'text-danger' : 'text-success',
+                    )}
+                  >
+                    {codeStatus.text}
+                  </p>
+                ) : null}
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <SelectField

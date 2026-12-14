@@ -277,3 +277,65 @@ export function RoomListCard({
     </article>
   );
 }
+
+/** 首页第三张房型：横向宽卡，填充整行，避免单张竖卡两侧大面积留白。 */
+export function HomeRoomWideCard({
+  room,
+  className,
+}: {
+  room: RoomTypeSummary;
+  className?: string;
+}) {
+  return (
+    <Link
+      to={`/rooms/${room.id}`}
+      className={cn(
+        'group grid overflow-hidden border border-line bg-paper md:grid-cols-12',
+        className,
+      )}
+      aria-label={`查看 ${room.name} 详情`}
+    >
+      <div className="image-zoom overflow-hidden border-b border-line md:col-span-7 md:border-b-0 md:border-r">
+        <RoomImage
+          room={room}
+          className="aspect-[16/10] md:h-full md:min-h-[380px]"
+          imageClassName="transition-transform duration-700 group-hover:scale-[1.03]"
+        />
+      </div>
+      <div className="flex flex-col justify-center p-6 md:col-span-5 md:p-9">
+        <p className="label-caps text-brass-text">03 / 庭院</p>
+        <h3 className="mt-3 text-[30px] leading-tight text-ink group-hover:text-forest md:text-[34px]">
+          {room.name}
+        </h3>
+        <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-subtle">
+          {room.englishName}
+        </p>
+        <p className="mt-4 font-display text-[19px] leading-8 text-moss">{room.tagline}</p>
+        <p className="mt-3 line-clamp-3 text-[13px] leading-7 text-moss">
+          一层庭院房，推门是院子，关门是家。适合家庭出游与多代同行。
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-4 text-[12px] text-subtle">
+          <span className="inline-flex items-center gap-1.5">
+            <Users aria-hidden="true" className="h-3.5 w-3.5 text-brass-text" /> 可住 {room.capacityAdults} 成人 / {room.capacityChildren} 儿童
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Maximize aria-hidden="true" className="h-3.5 w-3.5 text-brass-text" /> {room.sizeSqm}㎡
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <BedDouble aria-hidden="true" className="h-3.5 w-3.5 text-brass-text" /> {room.bedType}
+          </span>
+        </div>
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <p className="tabular text-[18px] text-ink">
+            {formatYuan(room.basePriceCents)}
+            <span className="ml-1 text-[11px] text-subtle">起 / 晚</span>
+          </p>
+          <span className="inline-flex items-center gap-2 border-b border-brass/60 pb-1 text-[13px] text-forest">
+            查看房型
+            <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}

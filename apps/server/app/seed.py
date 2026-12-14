@@ -82,7 +82,7 @@ ROOM_TYPES: list[dict[str, Any]] = [
         "size_sqm": 48,
         "base_price_cents": 108800,
         "amenities": ["私人庭院", "儿童用品", "洗衣机", "独立入口"],
-        "images": [{"src": "/images/rooms/family-1.jpg", "alt": "庭院家庭房浅色大床与独立入口"}, {"src": "/images/rooms/family-2.jpg", "alt": "庭院家庭房卫浴与洗漱区"}],
+        "images": [{"src": "/images/rooms/family-1.jpg", "alt": "庭院家庭房浅色大床与独立入口"}, {"src": "/images/rooms/family-2.jpg", "alt": "屿居泳池与庭院公共区域"}],
         "sort_order": 4,
         "room_nos": [f"1{index:02d}" for index in range(1, 7)],
         "floor": 1,
