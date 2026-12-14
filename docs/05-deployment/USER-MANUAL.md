@@ -228,6 +228,12 @@
 
 ![移动端员工登录](<../assets/screenshots/23-staff-login-mobile.png>)
 
+![移动端宾客登录](../assets/screenshots/40-guest-login-mobile.png)
+
+![移动端我的预定](../assets/screenshots/41-guest-orders-mobile.png)
+
+![移动端订单详情](../assets/screenshots/42-guest-order-detail-mobile.png)
+
 找不到页面时会显示品牌化 404：
 
 ![404](<../assets/screenshots/26-404.png>)

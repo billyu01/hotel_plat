@@ -15,9 +15,9 @@
 | 黑盒验收（隔离端口 + 全新种子库） | **58/58 通过（3 次重复）** | `blackbox.txt` |
 | 并发正确性 | 文件型 SQLite + 真实 HTTP 10 轮：最后 1 间 50 并发仅 1 单成功；20 并发同幂等键 1 单+19 重放 | `concurrency-http.json` |
 | 性能（ApacheBench 50 并发 / 30s） | 36,224 请求 0 失败；RPS 1,207；**p95 78ms**；p99 129ms | `perf-ab-availability-50c-30s.txt` |
-| 浏览器端到端（ego） | 14 条旅程，39 张截图；核心流程全部通过 | `docs/assets/screenshots/` |
+| 浏览器端到端（ego） | 14 条旅程，42 张截图；核心流程全部通过 | `docs/assets/screenshots/` |
 | 资源 | 10 分钟稳态 RSS **22.0MB**（max 73.0）/ CPU **0.17%**（max 3.6）；压测后 83.6MB；DB 约 336KB（328KiB） | `resource-sample.json` / Prometheus |
-| 前端体积 | JS gzip 合计 **229.4KB**（首屏约 174KB）；CSS gzip 11.2KB | `dist` 实测 |
+| 前端体积 | JS gzip 合计 **229.5KB**（首屏约 174KB）；CSS gzip 11.2KB | `dist` 实测 |
 | 首屏性能 | 本地 FCP 60ms / LCP 96ms；**移动 4G（1.6Mbps）LCP 1.47s** | 浏览器 PerformanceObserver / `lcp-4g.json` |
 | 备份恢复 | 备份 328KB；`restore.sh` 恢复 37 单后健康检查通过 | `ops-backup-restore.txt` |
 | 一键安装（幂等） | 依赖已缓存时 **7.52s**；构建产物正常 | `setup.log` |
@@ -118,7 +118,7 @@ Tests       49 passed (49)
 | E2E-11 | 权限/未知页 | 403/404 独立标题与品牌化空态 | 24、26 |
 | E2E-12 | 键盘焦点 | 首个可聚焦元素有 2px 黄铜焦点环 | 浏览器检查 |
 | E2E-13 | 手机验证码预定 | 获取验证码→提示演示码 123456→输入→提交成功 | 30、31 |
-| E2E-14 | 宾客登录与我的预定 | 未登录跳登录→登录回跳→直接预订→订单列表→详情→改期/间数；截图 32–39 | 32–39 |
+| E2E-14 | 宾客登录与我的预定 | 未登录跳登录→登录回跳→直接预订→订单列表→详情→改期/间数；截图 32–42 | 32–42 |
 
 > 截图均为真实浏览器操作后的页面，不是设计稿或合成图。
 
@@ -131,7 +131,7 @@ Tests       49 passed (49)
 | 普通接口 p95（20 并发 30s） | ≤100ms | 50,000 请求 0 失败，p95 **10ms**、p99 17ms | 通过 |
 | 最后一间房并发 | 仅 1 单成功 | 真实 HTTP 10 轮：每轮 1 成功 / 49 SOLD_OUT；库存 0 | 通过 |
 | 首页 LCP | ≤2.5s | 本地 96ms；**移动 4G 1.47s**（3 次中位数，1.6Mbps/150ms） | 通过 |
-| 首屏 JS gzip | ≤300KB | 合计 229.4KB；首屏约 174KB；服务端 gzip 实测生效（JS 29KB/110KB 等） | 通过 |
+| 首屏 JS gzip | ≤300KB | 合计 229.5KB；首屏约 174KB；服务端 gzip 实测生效（JS 29KB/110KB 等） | 通过 |
 | RSS | ≤200MB | 10 分钟稳态 22.0MB（最大 73.0）；30s 压测后 83.6MB | 通过 |
 | 空闲 CPU | ≤3% | 10 分钟稳态 **0.17%**（最大 3.6%，出现在启动阶段） | 通过 |
 | 数据体积 | ≤50MB | 约 336KB（328KiB，37+ 单演示数据） | 通过 |
@@ -236,6 +236,6 @@ Tests       49 passed (49)
 | 一键安装（幂等） | `docs/04-testing/evidence/setup.log` |
 | 早期异步压测（含代理污染，作为问题记录） | `docs/04-testing/evidence/perf-20261214-135338.json` |
 | 早期 20k 请求压测 | `docs/04-testing/evidence/perf-ab-availability-50c.txt` |
-| E2E 截图（39 张） | `docs/assets/screenshots/` |
+| E2E 截图（42 张） | `docs/assets/screenshots/` |
 | 使用手册（带截图） | `docs/05-deployment/USER-MANUAL.md` |
 | 代码/测试/架构评审 | `docs/06-acceptance/REVIEW-*.md` |

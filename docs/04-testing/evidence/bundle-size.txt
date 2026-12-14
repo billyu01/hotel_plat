@@ -1,26 +1,26 @@
-generatedAt: 2026-12-14T15:04:06
-JS files: 23 gzip KB: 229.4 raw KB: 727.9
-CSS files: 1 gzip KB: 11.2 raw KB: 61.2
+generatedAt: 2026-12-14T15:07:30
+JS files: 23 gzip KB: 229.5 raw KB: 728.4
+CSS files: 1 gzip KB: 11.2 raw KB: 61.3
 vendor-react-7IIZYtWI.js: gzip 98.2KB raw 308.9KB
-index-CJhODo2Z.js: gzip 29.3KB raw 99.0KB
+index-DbAMnRPj.js: gzip 29.3KB raw 99.0KB
 vendor-zod-B5OOJClE.js: gzip 22.7KB raw 78.6KB
 vendor-query-11bfdW9Q.js: gzip 10.3KB raw 34.9KB
-CheckinPage-vFSxHNON.js: gzip 8.5KB raw 29.8KB
-StaffOrdersPage-Ctglv__v.js: gzip 6.8KB raw 23.3KB
+CheckinPage-BtW2I9DW.js: gzip 8.5KB raw 29.8KB
+StaffOrdersPage-CVPlLz8X.js: gzip 6.8KB raw 23.3KB
 vendor-icons-9CH-DkhX.js: gzip 6.0KB raw 17.0KB
-GuestOrderDetailPage-DQ7CEggg.js: gzip 5.3KB raw 16.9KB
-BookingPage-Du_2CqQg.js: gzip 5.2KB raw 14.7KB
-RoomDetailPage-Dlxb7LZp.js: gzip 4.7KB raw 13.6KB
-StaffRatesPage-COQeNlBB.js: gzip 4.4KB raw 12.0KB
-StaffRoomsPage-DpHkoBOv.js: gzip 4.1KB raw 12.6KB
-GuestLoginPage-BA2U6VF-.js: gzip 3.8KB raw 9.3KB
-DashboardPage-DeSgKTQO.js: gzip 3.7KB raw 13.1KB
-StaffLoginPage-BUF2AKN0.js: gzip 3.2KB raw 7.6KB
-StaffReportsPage-jDSOaleM.js: gzip 3.2KB raw 11.0KB
-OrdersPage-1Gb0MGfZ.js: gzip 3.1KB raw 8.2KB
-BookingSuccessPage-CMVKwln9.js: gzip 2.7KB raw 9.0KB
-RoomsPage-CAFXXLgC.js: gzip 2.4KB raw 4.6KB
-Field-Ct8AEOIp.js: gzip 1.2KB raw 3.2KB
-useGuestAuth-B_bFdJdk.js: gzip 0.2KB raw 0.3KB
+GuestOrderDetailPage-CfXxi0-v.js: gzip 5.3KB raw 16.9KB
+BookingPage-DFwNgaCh.js: gzip 5.2KB raw 14.7KB
+RoomDetailPage-Bx5IGmmy.js: gzip 4.7KB raw 13.6KB
+StaffRatesPage-BAkPYDO2.js: gzip 4.4KB raw 12.0KB
+StaffRoomsPage-CF__TE-0.js: gzip 4.1KB raw 12.6KB
+GuestLoginPage-Cp_7Ikzk.js: gzip 3.9KB raw 9.6KB
+DashboardPage-DN6gMsz5.js: gzip 3.7KB raw 13.1KB
+StaffLoginPage-V4GeQjet.js: gzip 3.2KB raw 7.6KB
+StaffReportsPage-BDymeYnO.js: gzip 3.2KB raw 11.0KB
+OrdersPage-CfPxl5jl.js: gzip 3.1KB raw 8.2KB
+BookingSuccessPage-BVyFFzXd.js: gzip 2.7KB raw 9.0KB
+RoomsPage-BitAoCbg.js: gzip 2.4KB raw 4.6KB
+Field-BKNJA2-Q.js: gzip 1.2KB raw 3.2KB
+useGuestAuth-LKGm3z9i.js: gzip 0.3KB raw 0.4KB
 vendor-B-dksMZM.js: gzip 0.2KB raw 0.4KB
 useDebouncedValue-DtrF5qxw.js: gzip 0.2KB raw 0.2KB

@@ -19,7 +19,7 @@
 | # | 基线要求 | 结果 | 证据 |
 |---|---|---|---|
 | 1 | `./scripts/start.sh` 一键启动，`/api/health` ok，浏览器可用；`stop.sh` 正常停止 | 通过 | `ops-backup-restore.txt`：启动 1.12s、stop/start/restore 通过；`status.sh` 实测 |
-| 2 | 5.1–5.7 全流程用 ego 浏览器真实跑通，有截图 | 通过 | 39 张截图；E2E-01~14 |
+| 2 | 5.1–5.7 全流程用 ego 浏览器真实跑通，有截图 | 通过 | 42 张截图；E2E-01~14 |
 | 3 | FR-01~FR-20 有实现与测试；NFR-01~NFR-11 有测量 | 通过 | 本报告第 3、4 节；`TEST-REPORT.md` |
 | 4 | 单元、集成、黑盒通过；覆盖率达标；并发防超卖通过 | 通过 | pytest 270、覆盖率行 92.87%/分支 79.75%；黑盒 58/58（3 次）；50 并发仅 1 单 |
 | 5 | 文档齐全且一致：PRD、SRS、架构 HTML、详设、测试、部署、截图手册、验收 | 通过 | 文档清单第 6 节；评审复评 PASS |
@@ -56,7 +56,7 @@
 | 编号 | 指标 | 目标 | 实测 | 判定 |
 |---|---|---|---|---|
 | NFR-01 | 可订查询 p95（50 并发 30s） | ≤150ms | 36,224 请求 / 30s，0 失败，p95 78ms、p99 129ms | 通过 |
-| NFR-02 | 首页 LCP / 首屏 JS gzip | ≤2.5s / ≤300KB | 本地 LCP 96ms；移动 4G LCP 1.47s；JS gzip 229.4KB（首屏约 174KB） | 通过 |
+| NFR-02 | 首页 LCP / 首屏 JS gzip | ≤2.5s / ≤300KB | 本地 LCP 96ms；移动 4G LCP 1.47s；JS gzip 229.5KB（首屏约 174KB） | 通过 |
 | NFR-03 | 最后一间房 50 并发仅 1 单 | 1 成功 | 真实 HTTP + 文件型 SQLite 10 轮：每轮 1 成功 / 49 SOLD_OUT、可售归零；同键 20 并发 1 单 + 19 重放 | 通过 |
 | NFR-04 | RSS / 空闲 CPU / 数据 | ≤200MB / ≤3% / ≤50MB | 10 分钟稳态 22.0MB/0.17%（最大 73.0MB/3.6%）；负载后 83.6MB；DB 约 336KB（328KiB） | 通过 |
 | NFR-05 | 安全（密码/会话/鉴权/限流/PII/头） | 全部满足 | scrypt、员工/宾客 HttpOnly+SameSite 会话、撤销、Origin 校验、限流、AES-GCM、CSP；宾客订单仅本人可见 | 通过 |
@@ -76,7 +76,7 @@
 | 前端单测 | 49 passed | `frontend-tests.txt` |
 | 黑盒（隔离库） | 58/58，3 次重复 | `blackbox.txt` |
 | 并发 | 真实 HTTP 10 轮：每轮 1 成功/49 SOLD_OUT；同键 20 并发 1 单+19 重放 | `concurrency-http.json` |
-| E2E | 14 条旅程、39 张真实截图 | `docs/assets/screenshots/` |
+| E2E | 14 条旅程、42 张真实截图 | `docs/assets/screenshots/` |
 | 性能 | 30s/50c p95 78ms、0 失败；4G LCP 1.47s | `perf-ab-availability-50c-30s.txt`、`lcp-4g.json` |
 | 备份恢复 | 恢复 37 单，健康 ok | `ops-backup-restore.txt` |
 | 架构评审 | 复审 PASS（P1 4/4 关闭，P0=0） | `REVIEW-ARCHITECTURE-RECHECK.md` |
@@ -97,7 +97,7 @@
 | 测试 | `docs/04-testing/TEST-PLAN.md`、`TEST-REPORT.md`、`evidence/*` |
 | 部署/手册 | `docs/05-deployment/DEPLOYMENT.md`、`USER-MANUAL.md`、`ASSETS.md` |
 | 验收 | 本报告与 6 份独立评审/复评报告 |
-| 截图 | `docs/assets/screenshots/` 39 张 |
+| 截图 | `docs/assets/screenshots/` 42 张 |
 
 ## 7. 缺陷与修复
 
