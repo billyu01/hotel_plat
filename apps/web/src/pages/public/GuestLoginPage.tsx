@@ -174,7 +174,7 @@ export function GuestLoginPage() {
         </span>
       </nav>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:items-stretch">
+      <div className="mt-5 grid gap-8 lg:grid-cols-12 lg:items-center">
         <section className="relative hidden min-h-[560px] overflow-hidden bg-ink lg:col-span-6 lg:block">
           <img
             src="/images/lobby.jpg"
@@ -215,9 +215,6 @@ export function GuestLoginPage() {
           <p className="mt-2 text-[13px] leading-6 text-moss">
             输入手机号，获取验证码即可登录。
           </p>
-          {nextPath !== '/orders' ? (
-            <p className="mt-2 text-[11px] text-brass-text">登录后会回到刚才的页面。</p>
-          ) : null}
 
           {auth.isError ? (
             <InlineNotice tone="warning" className="mt-5">
@@ -327,9 +324,6 @@ export function GuestLoginPage() {
             </Button>
           </form>
 
-          <p className="mt-5 border-t border-line pt-4 text-[11px] leading-5 text-subtle">
-            登录凭证仅保存在 Cookie。收不到验证码可 60 秒后重发，或联系前台 0571-8888 6688。
-          </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             <Link
