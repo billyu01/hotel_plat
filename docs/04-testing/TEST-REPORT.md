@@ -15,7 +15,7 @@
 | 黑盒验收（隔离端口 + 全新种子库） | **58/58 通过（3 次重复）** | `blackbox.txt` |
 | 并发正确性 | 文件型 SQLite + 真实 HTTP 10 轮：最后 1 间 50 并发仅 1 单成功；20 并发同幂等键 1 单+19 重放 | `concurrency-http.json` |
 | 性能（ApacheBench 50 并发 / 30s） | 36,224 请求 0 失败；RPS 1,207；**p95 78ms**；p99 129ms | `perf-ab-availability-50c-30s.txt` |
-| 浏览器端到端（ego） | 14 条旅程，42 张截图；核心流程全部通过 | `docs/assets/screenshots/` |
+| 浏览器端到端（ego） | 14 条旅程，44 张截图；核心流程全部通过 | `docs/assets/screenshots/` |
 | 资源 | 10 分钟稳态 RSS **22.0MB**（max 73.0）/ CPU **0.17%**（max 3.6）；压测后 83.6MB；DB 约 336KB（328KiB） | `resource-sample.json` / Prometheus |
 | 前端体积 | JS gzip 合计 **229.5KB**（首屏约 174KB）；CSS gzip 11.2KB | `dist` 实测 |
 | 首屏性能 | 本地 FCP 60ms / LCP 96ms；**移动 4G（1.6Mbps）LCP 1.47s** | 浏览器 PerformanceObserver / `lcp-4g.json` |
@@ -236,6 +236,6 @@ Tests       49 passed (49)
 | 一键安装（幂等） | `docs/04-testing/evidence/setup.log` |
 | 早期异步压测（含代理污染，作为问题记录） | `docs/04-testing/evidence/perf-20261214-135338.json` |
 | 早期 20k 请求压测 | `docs/04-testing/evidence/perf-ab-availability-50c.txt` |
-| E2E 截图（42 张） | `docs/assets/screenshots/` |
+| E2E 截图（44 张） | `docs/assets/screenshots/` |
 | 使用手册（带截图） | `docs/05-deployment/USER-MANUAL.md` |
 | 代码/测试/架构评审 | `docs/06-acceptance/REVIEW-*.md` |

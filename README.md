@@ -77,6 +77,7 @@ logs/                运行日志，不提交
 
 | 文档 | 说明 |
 |---|---|
+| [交付说明](DELIVERY.md) | 代码地址、原始对话清单、Skill/Agent、截图、过程文档、技术亮点 |
 | [需求头脑风暴](docs/00-brief/BRAINSTORMING.md) | 方案比选、范围收敛、被否决想法、风险 |
 | [产品基线](docs/00-brief/PRODUCT-BRIEF.md) | 范围、角色、流程、NFR、验收定义 |
 | [权威事实表](docs/00-brief/CANONICAL-FACTS.md) | 房型/价格/规则/指标的唯一定义 |

@@ -34,6 +34,10 @@
 
 ![首页](<../assets/screenshots/01-home-desktop.png>)
 
+首页「01 / 屿居」改为标题、两段短文、引文与数字的轻量结构，避免整屏大段落：
+
+![屿居宣言区](<../assets/screenshots/43-manifesto-desktop.png>)
+
 操作：
 
 1. 选择入住日期、离店日期、成人/儿童人数与房间数。

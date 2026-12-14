@@ -19,7 +19,7 @@
 | # | 基线要求 | 结果 | 证据 |
 |---|---|---|---|
 | 1 | `./scripts/start.sh` 一键启动，`/api/health` ok，浏览器可用；`stop.sh` 正常停止 | 通过 | `ops-backup-restore.txt`：启动 1.12s、stop/start/restore 通过；`status.sh` 实测 |
-| 2 | 5.1–5.7 全流程用 ego 浏览器真实跑通，有截图 | 通过 | 42 张截图；E2E-01~14 |
+| 2 | 5.1–5.7 全流程用 ego 浏览器真实跑通，有截图 | 通过 | 44 张截图；E2E-01~14 |
 | 3 | FR-01~FR-20 有实现与测试；NFR-01~NFR-11 有测量 | 通过 | 本报告第 3、4 节；`TEST-REPORT.md` |
 | 4 | 单元、集成、黑盒通过；覆盖率达标；并发防超卖通过 | 通过 | pytest 270、覆盖率行 92.87%/分支 79.75%；黑盒 58/58（3 次）；50 并发仅 1 单 |
 | 5 | 文档齐全且一致：PRD、SRS、架构 HTML、详设、测试、部署、截图手册、验收 | 通过 | 文档清单第 6 节；评审复评 PASS |
@@ -76,7 +76,7 @@
 | 前端单测 | 49 passed | `frontend-tests.txt` |
 | 黑盒（隔离库） | 58/58，3 次重复 | `blackbox.txt` |
 | 并发 | 真实 HTTP 10 轮：每轮 1 成功/49 SOLD_OUT；同键 20 并发 1 单+19 重放 | `concurrency-http.json` |
-| E2E | 14 条旅程、42 张真实截图 | `docs/assets/screenshots/` |
+| E2E | 14 条旅程、44 张真实截图 | `docs/assets/screenshots/` |
 | 性能 | 30s/50c p95 78ms、0 失败；4G LCP 1.47s | `perf-ab-availability-50c-30s.txt`、`lcp-4g.json` |
 | 备份恢复 | 恢复 37 单，健康 ok | `ops-backup-restore.txt` |
 | 架构评审 | 复审 PASS（P1 4/4 关闭，P0=0） | `REVIEW-ARCHITECTURE-RECHECK.md` |
@@ -97,7 +97,7 @@
 | 测试 | `docs/04-testing/TEST-PLAN.md`、`TEST-REPORT.md`、`evidence/*` |
 | 部署/手册 | `docs/05-deployment/DEPLOYMENT.md`、`USER-MANUAL.md`、`ASSETS.md` |
 | 验收 | 本报告与 6 份独立评审/复评报告 |
-| 截图 | `docs/assets/screenshots/` 42 张 |
+| 截图 | `docs/assets/screenshots/` 44 张 |
 
 ## 7. 缺陷与修复
 
