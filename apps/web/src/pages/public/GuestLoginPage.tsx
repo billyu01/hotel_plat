@@ -2,10 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
-  Check,
   KeyRound,
-  MessageSquareText,
-  ShieldCheck,
   Smartphone,
 } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -49,7 +46,6 @@ export function GuestLoginPage() {
   const [serverError, setServerError] = useState('');
   const [requestId, setRequestId] = useState('');
   const [cooldown, setCooldown] = useState(0);
-  const [demoCode, setDemoCode] = useState<string | null>(null);
   const [codeMessage, setCodeMessage] = useState('');
   const [codeError, setCodeError] = useState('');
 
@@ -67,7 +63,6 @@ export function GuestLoginPage() {
     mutationFn: requestGuestCode,
     onSuccess: (data) => {
       setCooldown(60);
-      setDemoCode(data.demoCode);
       setCodeError('');
       setCodeMessage(
         data.demoCode
@@ -79,7 +74,6 @@ export function GuestLoginPage() {
     onError: (error) => {
       const retry = error instanceof ApiError && error.retryAfterSec ? error.retryAfterSec : null;
       if (retry) setCooldown(retry);
-      setDemoCode(null);
       setCodeMessage('');
       setCodeError(errorMessage(error));
     },
@@ -199,7 +193,7 @@ export function GuestLoginPage() {
                 房间还留着。
               </p>
               <p className="mt-5 text-[13px] leading-7 text-paper/70">
-                用预定时的手机号登录，所有行程集中在一处。入住日前可以自己改期、改间数或取消。
+                用预定手机号登录，查看、取消或调整行程。
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-5 border-t border-paper/15 pt-4 text-[10px] tracking-[0.12em] text-paper/45">
@@ -215,18 +209,14 @@ export function GuestLoginPage() {
           aria-labelledby="guest-login-title"
         >
           <p className="label-caps text-brass-text">Guest Login</p>
-          <h1 id="guest-login-title" className="mt-2 text-[34px] leading-tight text-ink md:text-[42px]">
+          <h1 id="guest-login-title" className="mt-2 text-[30px] leading-tight text-ink md:text-[36px]">
             登录我的预定
           </h1>
-          <p className="mt-3 text-[13px] leading-6 text-moss">
-            输入手机号并获取验证码。未注册的手机号验证通过后会自动创建账户，登录状态会保存在当前浏览器。
+          <p className="mt-2 text-[13px] leading-6 text-moss">
+            输入手机号，获取验证码即可登录。
           </p>
-
           {nextPath !== '/orders' ? (
-            <p className="mt-3 flex items-start gap-2 bg-sand/70 px-3 py-2 text-[11px] leading-5 text-moss">
-              <Check aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
-              登录后会回到你刚才的页面，继续完成预定。
-            </p>
+            <p className="mt-2 text-[11px] text-brass-text">登录后会回到刚才的页面。</p>
           ) : null}
 
           {auth.isError ? (
@@ -322,12 +312,6 @@ export function GuestLoginPage() {
                   ，点击获取验证码后填入。
                 </p>
               )}
-              {demoCode ? (
-                <p className="mt-1 text-[11px] leading-5 text-moss">
-                  当前验证码：
-                  <span className="font-mono tracking-[0.16em] text-ink">{demoCode}</span>
-                </p>
-              ) : null}
             </div>
 
             <Button
@@ -343,16 +327,9 @@ export function GuestLoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 grid gap-3 border-t border-line pt-5 text-[11px] leading-6 text-subtle sm:grid-cols-2">
-            <p className="flex items-start gap-2">
-              <ShieldCheck aria-hidden="true" className="mt-1 h-3.5 w-3.5 shrink-0 text-brass-text" />
-              登录凭证只保存在 HttpOnly Cookie 中，不写入浏览器本地存储。
-            </p>
-            <p className="flex items-start gap-2">
-              <MessageSquareText aria-hidden="true" className="mt-1 h-3.5 w-3.5 shrink-0 text-brass-text" />
-              收不到验证码可以等待 60 秒后重发，或联系前台 0571-8888 6688。
-            </p>
-          </div>
+          <p className="mt-5 border-t border-line pt-4 text-[11px] leading-5 text-subtle">
+            登录凭证仅保存在 Cookie。收不到验证码可 60 秒后重发，或联系前台 0571-8888 6688。
+          </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
             <Link
