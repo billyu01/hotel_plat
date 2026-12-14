@@ -78,9 +78,6 @@ def room_unavailable(message: str = "所选房间不可用") -> AppError:
     return AppError("ROOM_UNAVAILABLE", message, 409)
 
 
-def duplicate_request(message: str = "相同请求正在处理中") -> AppError:
-    return AppError("DUPLICATE_REQUEST", message, 409)
-
 
 def rate_limited(retry_after: int) -> AppError:
     return AppError(

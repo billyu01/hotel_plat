@@ -6,7 +6,7 @@
 
 ## 1. 验收结论
 
-**结论：通过（PASS）。** 功能范围、核心业务流程、并发正确性、性能、资源、安全、可观测性、部署与文档均达到产品基线定义的验收标准；无未关闭的 P0/P1 缺陷。代码、测试与文档评审在首轮发现的问题均已修复并完成复评（复评报告见 `docs/06-acceptance/REVIEW-*-RECHECK.md`）。
+**结论：通过（PASS）。** 功能范围、核心业务流程、并发正确性、性能、资源、安全、可观测性、部署与文档均达到产品基线定义的验收标准；架构、详细设计、代码、测试效果、文档五份独立复评全部 PASS，无未关闭的 P0/P1 缺陷。
 
 发布判定：
 
@@ -56,13 +56,13 @@
 | 编号 | 指标 | 目标 | 实测 | 判定 |
 |---|---|---|---|---|
 | NFR-01 | 可订查询 p95（50 并发 30s） | ≤150ms | 36,224 请求 / 30s，0 失败，p95 78ms、p99 129ms | 通过 |
-| NFR-02 | 首页 LCP / 首屏 JS gzip | ≤2.5s / ≤300KB | 本地 LCP 96ms；移动 4G LCP 1.47s；JS gzip 219.3KB（首屏约 170KB） | 通过 |
+| NFR-02 | 首页 LCP / 首屏 JS gzip | ≤2.5s / ≤300KB | 本地 LCP 96ms；移动 4G LCP 1.47s；JS gzip 219.5KB（首屏约 166KB） | 通过 |
 | NFR-03 | 最后一间房 50 并发仅 1 单 | 1 成功 | 真实 HTTP + 文件型 SQLite 10 轮：每轮 1 成功 / 49 SOLD_OUT、可售归零；同键 20 并发 1 单 + 19 重放 | 通过 |
-| NFR-04 | RSS / 空闲 CPU / 数据 | ≤200MB / ≤3% / ≤50MB | 空闲 34.1MB、CPU 0.2%；负载后 83.6MB；DB 328KiB | 通过 |
+| NFR-04 | RSS / 空闲 CPU / 数据 | ≤200MB / ≤3% / ≤50MB | 10 分钟稳态 22.0MB/0.17%（最大 73.0MB/3.6%）；负载后 83.6MB；DB 约 336KB（328KiB） | 通过 |
 | NFR-05 | 安全（密码/会话/鉴权/限流/PII/头） | 全部满足 | scrypt、HttpOnly+SameSite、jti 撤销、Origin 校验、限流、AES-GCM、CSP | 通过 |
 | NFR-06 | 存活/就绪可区分、优雅停机 | 支持 | `/health`、`/health/live`、`/health/ready`；SIGTERM 正常退出 | 通过 |
 | NFR-07 | 日志/指标/审计 | 可查 | JSON 日志含 requestId、10MB×5 轮转；Prometheus 指标；订单事件+审计 | 通过 |
-| NFR-08 | WAL/事务/备份恢复 | 可恢复 | WAL、BEGIN IMMEDIATE；backup 328KiB，restore 37 单后健康 | 通过 |
+| NFR-08 | WAL/事务/备份恢复 | 可恢复 | WAL、BEGIN IMMEDIATE；backup 约 336KB（328KiB），restore 37 单后健康 | 通过 |
 | NFR-09 | 浏览器与响应式 | Chromium/Safari、375+ | Chromium 实测 375/390/768/1200/1440；Safari 未做真实设备回归（记录为 P2） | 部分通过（见第 8 节） |
 | NFR-10 | 可访问性 | AA 基线 | 显式 label、焦点可见、alt、状态文字、减少动效；对比度令牌分离 | 通过 |
 | NFR-11 | 可维护性 | 类型/覆盖率/契约 | mypy 通过、ruff 通过、行 92.24%/分支 78.98%、契约文档与共享类型 | 通过 |
@@ -82,8 +82,8 @@
 | 架构评审 | 复审 PASS（P1 4/4 关闭，P0=0） | `REVIEW-ARCHITECTURE-RECHECK.md` |
 | 详细设计评审 | 复审 PASS（P0 4/4、P1 14/14 关闭） | `REVIEW-DETAILED-DESIGN-RECHECK.md` |
 | 代码评审 | 首轮 CONDITIONAL（P0 1/P1 3）；修复后复评 PASS | `REVIEW-CODE-RECHECK.md` |
-| 测试效果评审 | 首轮 FAIL（库存/幂等/证据）；修复后复评 PASS | `REVIEW-TESTS-RECHECK.md` |
-| 文档验收 | 首轮 CONDITIONAL/FAIL（缺验收报告等）；补齐后复评 PASS | `REVIEW-DOCS-RECHECK.md` |
+| 测试效果评审 | 首轮 FAIL（库存/幂等/证据）；修复后最终复评 PASS | `REVIEW-TESTS-FINAL.md` |
+| 文档验收 | 首轮 CONDITIONAL/FAIL（缺验收报告等）；补齐后最终复评 PASS | `REVIEW-DOCS-FINAL.md` |
 
 ## 6. 交付物清单
 
@@ -141,7 +141,7 @@
 | 架构评审（独立） | PASS | 2026-12-14 |
 | 详细设计评审（独立） | PASS | 2026-12-14 |
 | 代码评审（独立） | PASS（复评） | 2026-12-14 |
-| 测试效果评审（独立） | PASS（复评） | 2026-12-14 |
-| 文档验收（独立） | PASS（复评） | 2026-12-14 |
+| 测试效果评审（独立） | PASS（最终复评） | 2026-12-14 |
+| 文档验收（独立） | PASS（最终复评） | 2026-12-14 |
 
-> 复评报告路径：`docs/06-acceptance/REVIEW-ARCHITECTURE-RECHECK.md`、`REVIEW-DETAILED-DESIGN-RECHECK.md`、`REVIEW-CODE-RECHECK.md`、`REVIEW-TESTS-RECHECK.md`、`REVIEW-DOCS-RECHECK.md`。
+> 评审与复评报告：`REVIEW-ARCHITECTURE-RECHECK.md`、`REVIEW-DETAILED-DESIGN-RECHECK.md`、`REVIEW-CODE-RECHECK.md`、`REVIEW-TESTS-FINAL.md`、`REVIEW-DOCS-FINAL.md`；优化清单：`OPTIMIZATION-BACKLOG.md`。优化项见 `OPTIMIZATION-BACKLOG.md`。

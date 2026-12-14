@@ -154,7 +154,8 @@ curl -H "Authorization: Bearer ${METRICS_TOKEN}" http://127.0.0.1:8080/api/metri
 
 ### 7.3 日志
 
-- 位置：`logs/server.log`（启动脚本重定向 stdout/stderr）。
+- 位置：`logs/server.log`（应用文件日志）；`logs/server.stdout` 仅保留 Uvicorn 启动/异常输出。
+- 轮转：`RotatingFileHandler`，单文件 10MB，保留 5 个历史文件；文件不提交版本库。
 - 传输：文本响应由后端 gzip 压缩；首屏图使用 WebP 响应式图。
 - 格式：JSON 行；字段包含 `ts`、`level`、`requestId`、`method`、`route`、`status`、`durationMs`。
 - 不记录请求体、Cookie、Authorization、手机号、证件号、密码。

@@ -237,7 +237,7 @@
 
 ### 4.7 `POST /api/staff/orders/:orderNo/cancel`（员工取消）
 请求：`{ "reason": "客人电话取消" }`（必填 2–200 字符）
-- 前置：状态 `confirmed` 且 `today < checkIn`（入住日当天及以后不可取消；须走无到店或入住/退房流程）。
+- 前置：状态 `confirmed` 且 `today < checkIn`（入住日当天及以后不可取消；须走未到店或入住/退房流程）。
 - 订单 → `cancelled`；释放库存；事件 + 审计。409 状态不符。
 
 ### 4.8 `POST /api/staff/walk-in`（散客入住）
