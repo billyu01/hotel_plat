@@ -1,0 +1,24 @@
+{
+  "runs": [
+    {
+      "lcp": 1472,
+      "fcp": 688
+    },
+    {
+      "lcp": 1468,
+      "fcp": 820
+    },
+    {
+      "lcp": 1500,
+      "fcp": 832
+    }
+  ],
+  "note": "390x844, 4G: latency 150ms, 1.6Mbps down, cache disabled; WebP hero + gzip",
+  "url": "http://127.0.0.1:8080/",
+  "browser": "ego-browser (Chromium)",
+  "viewport": "390x844",
+  "network": "CDP 4G emulation: latency 150ms, download 1.6Mbps, upload 750kbps, cache disabled",
+  "medianMs": 1472,
+  "collectedAt": "2026-12-14T14:09:00+08:00",
+  "command": "ego-browser nodejs (PerformanceObserver largest-contentful-paint, 3 reloads)"
+}

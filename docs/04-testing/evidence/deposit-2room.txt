@@ -1,0 +1,3 @@
+    order_no        status    room_count   kind    amount_cents
+----------------  ----------  ----------  -------  ------------
+YJ20261214000032  checked_in           2  deposit         40000

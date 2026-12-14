@@ -1,0 +1,9 @@
+backup_count=7
+drwx------ data/backups
+-rw------- data/backups/hotel-20261214-142129.db
+-rw------- data/backups/hotel-20261214-142130.db
+-rw------- data/backups/hotel-20261214-142131.db
+-rw------- data/backups/hotel-20261214-142132.db
+-rw------- data/backups/hotel-20261214-142133.db
+-rw------- data/backups/hotel-20261214-142134.db
+-rw------- data/backups/hotel-20261214-142135.db

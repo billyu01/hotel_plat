@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# HTTP 并发验收：隔离端口 18082 + 文件型 SQLite，启动真实服务后跑多轮抢房。
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+RUN_PORT=18082
+BASE="http://127.0.0.1:${RUN_PORT}"
+DATA="$ROOT/.tmp/concurrency-data"
+LOG="/tmp/yuju-concurrency-server.log"
+PID=""
+
+cleanup() {
+  trap - EXIT INT TERM
+  if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null; then
+    kill "$PID" 2>/dev/null || true
+    for _ in $(seq 1 10); do kill -0 "$PID" 2>/dev/null || break; sleep 1; done
+    kill -9 "$PID" 2>/dev/null || true
+  fi
+  rm -rf "$DATA"
+}
+trap cleanup EXIT INT TERM
+
+[ -x .venv/bin/python ] || { echo "缺少 .venv，请先运行 ./scripts/setup.sh" >&2; exit 1; }
+[ -f .env ] || { echo "缺少 .env，请先运行 ./scripts/setup.sh" >&2; exit 1; }
+rm -rf "$DATA"; mkdir -p "$DATA"
+
+set -a
+. ./.env
+set +a
+export APP_ENV=development
+export PORT="$RUN_PORT"
+export HOST=127.0.0.1
+export DATA_DIR="$DATA"
+export SEED_DEMO=true
+export WEB_DIST="$ROOT/apps/web/dist"
+export RATE_LIMIT_DISABLED=true
+export LOG_LEVEL=warning
+
+nohup .venv/bin/python -m uvicorn app.main:app \
+  --app-dir "$ROOT/apps/server" --host 127.0.0.1 --port "$RUN_PORT" \
+  --workers 1 --no-access-log >"$LOG" 2>&1 &
+PID=$!
+disown "$PID" 2>/dev/null || true
+
+for _ in $(seq 1 30); do
+  curl -fsS --max-time 2 "$BASE/api/health" | grep -q '"status":"ok"' && break
+  sleep 1
+done
+if ! curl -fsS --max-time 2 "$BASE/api/health" | grep -q '"status":"ok"'; then
+  echo "并发验收服务启动失败：" >&2
+  tail -n 50 "$LOG" >&2 || true
+  exit 1
+fi
+
+.venv/bin/python scripts/concurrency.py "$BASE"

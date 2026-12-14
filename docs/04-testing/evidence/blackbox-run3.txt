@@ -1,0 +1,74 @@
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+黑盒验收：http://127.0.0.1:18081  日期基准 2026-12-14
+
+[1] 房型与可订
+  PASS  房型列表 200
+  PASS  4 个房型
+  PASS  房量 10/8/6/6
+  PASS  基准价正确
+  PASS  可订查询 200
+  PASS  逐夜价格 2 晚
+  PASS  过去日期 400
+  PASS  离店<=入住 400
+  PASS  人数越界 400
+
+[2] 下单、幂等、查单、取消
+  PASS  创建订单 201
+  PASS  订单状态 confirmed
+  PASS  订单号格式
+  PASS  逐夜快照 2 晚
+  PASS  总价=夜价合计×1
+  PASS  公开视图手机号脱敏
+  PASS  幂等重放 200 且同一订单
+  PASS  正确查单 200
+  PASS  错误手机号 404 统一
+  PASS  入住日前取消 200
+  PASS  重复取消 409
+
+[3] 登录与权限
+  PASS  未登录员工接口 401
+  PASS  前台登录 200
+  PASS  会话 Cookie HttpOnly
+  PASS  前台访问店长接口 403
+  PASS  店长登录 200
+  PASS  看板 200
+  PASS  看板字段齐全
+
+[4] 价格日历与停售
+  PASS  价格日历 200
+  PASS  改价 200
+  PASS  新价即时生效
+  PASS  停售 200
+  PASS  停售不可订
+
+[5] 办理入住与退房
+  PASS  创建当日订单 201
+  PASS  存在可分配房间
+  PASS  办理入住 200
+  PASS  入住分配房间
+  PASS  押金流水
+  PASS  重复入住 409
+  PASS  办理退房 200
+  PASS  退房后房间待清洁
+
+[6] 员工取消、无到店、散客入住
+  PASS  员工取消前置订单创建
+  PASS  员工取消 200
+  PASS  无到店前置订单创建
+  PASS  无到店 200
+  PASS  散客入住 201
+  PASS  散客来源 walk_in
+
+[7] 可观测与静态资源
+  PASS  健康检查 ok
+  PASS  指标无 token 401
+  PASS  指标 200 且格式正确
+  PASS  SPA 回落 200
+  PASS  未知 API 404 JSON
+  PASS  安全响应头
+
+[8] 清理演示订单
+
+============================================================
+结果：52/52 通过，0 失败
+全部黑盒用例通过。

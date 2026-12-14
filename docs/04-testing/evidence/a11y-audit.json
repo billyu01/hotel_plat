@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-12-14T06:16:04.855Z",
+  "viewport": "1200x797",
+  "pages": [
+    {
+      "path": "/",
+      "title": "屿居 YUJU HOTEL · 把城市，住成一座岛",
+      "h1": [
+        "把城市，住成一座岛。"
+      ],
+      "imgs": 7,
+      "noAlt": 0,
+      "inputs": 2,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/rooms",
+      "title": "客房 · 屿居 YUJU HOTEL",
+      "h1": [
+        "客房"
+      ],
+      "imgs": 4,
+      "noAlt": 0,
+      "inputs": 2,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/rooms/1",
+      "title": "栖木大床房 Woodland King · 屿居 YUJU HOTEL",
+      "h1": [
+        "栖木大床房"
+      ],
+      "imgs": 4,
+      "noAlt": 0,
+      "inputs": 2,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/book/1?checkIn=2026-12-22&checkOut=2026-12-23&adultCount=2&childCount=0&roomCount=1",
+      "title": "预定 栖木大床房 · 屿居 YUJU HOTEL",
+      "h1": [
+        "填写预定"
+      ],
+      "imgs": 1,
+      "noAlt": 0,
+      "inputs": 3,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/orders",
+      "title": "查询我的预定 · 屿居 YUJU HOTEL",
+      "h1": [
+        "查询我的预定"
+      ],
+      "imgs": 0,
+      "noAlt": 0,
+      "inputs": 2,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/staff",
+      "title": "今日看板 · 屿居员工工作台",
+      "h1": [
+        "下午好，周屿"
+      ],
+      "imgs": 0,
+      "noAlt": 0,
+      "inputs": 0,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/staff/orders",
+      "title": "订单管理 · 屿居员工工作台",
+      "h1": [
+        "订单管理"
+      ],
+      "imgs": 0,
+      "noAlt": 0,
+      "inputs": 3,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 20,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/staff/rooms",
+      "title": "房态看板 · 屿居员工工作台",
+      "h1": [
+        "房态看板"
+      ],
+      "imgs": 0,
+      "noAlt": 0,
+      "inputs": 0,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/staff/rates",
+      "title": "价格日历 · 屿居员工工作台",
+      "h1": [
+        "价格日历"
+      ],
+      "imgs": 0,
+      "noAlt": 0,
+      "inputs": 1,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    },
+    {
+      "path": "/staff/reports",
+      "title": "经营日报 · 屿居员工工作台",
+      "h1": [
+        "经营日报"
+      ],
+      "imgs": 0,
+      "noAlt": 0,
+      "inputs": 2,
+      "unlabeled": 0,
+      "buttonsNoName": 0,
+      "smallButtons": 0,
+      "scrollWidth": 1200,
+      "innerWidth": 1200
+    }
+  ],
+  "focus": {
+    "tag": "A",
+    "text": "屿居YUJU HOTEL",
+    "outline": "solid 2px",
+    "outlineColor": "rgb(176, 141, 87)"
+  },
+  "contrast": {
+    "checked": 78,
+    "failures": [
+      {
+        "text": "首页",
+        "fg": "rgb(251, 248, 242)",
+        "bg": "rgb(243, 237, 226)",
+        "ratio": 1.1,
+        "size": 13
+      },
+      {
+        "text": "了解屿居",
+        "fg": "rgb(251, 248, 242)",
+        "bg": "rgb(243, 237, 226)",
+        "ratio": 1.1,
+        "size": 13
+      }
+    ],
+    "failureCount": 2
+  },
+  "motion": {
+    "checked": 30,
+    "moving": 0
+  },
+  "note": "keyboard focus + a11y basics; Safari not available in this environment"
+}

@@ -1,0 +1,17 @@
+
+> @hotel/web@1.0.0 test /Users/yuwenbiao/Documents/code/hotel_plat/apps/web
+> vitest run
+
+
+ RUN  v3.2.7 /Users/yuwenbiao/Documents/code/hotel_plat/apps/web
+
+ ✓ src/lib/status.test.ts (5 tests) 1ms
+ ✓ src/lib/format.test.ts (5 tests) 3ms
+ ✓ src/lib/dates.test.ts (8 tests) 33ms
+ ✓ src/lib/validation.test.ts (20 tests) 8ms
+
+ Test Files  4 passed (4)
+      Tests  38 passed (38)
+   Start at  14:06:43
+   Duration  358ms (transform 92ms, setup 0ms, collect 219ms, tests 44ms, environment 0ms, prepare 196ms)
+

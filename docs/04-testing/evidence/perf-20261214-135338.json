@@ -1,0 +1,25 @@
+{
+  "baseUrl": "http://127.0.0.1:18080",
+  "path": "/api/availability?checkIn=2027-02-02&checkOut=2027-02-04&adultCount=2&childCount=0&roomCount=1",
+  "concurrency": 50,
+  "durationSec": 30.05,
+  "requests": 12816,
+  "rps": 426.5,
+  "statuses": {
+    "200": 12816
+  },
+  "latencyMs": {
+    "min": 7.87,
+    "mean": 117.13,
+    "p50": 64.58,
+    "p95": 412.35,
+    "p99": 768.78,
+    "max": 1562.25
+  },
+  "errorRate": 0.0,
+  "serverMetrics": [
+    "yuju_db_size_bytes 4096.0",
+    "yuju_process_resident_memory_bytes 8.2608128e+07",
+    "yuju_process_uptime_seconds 31.035101292000036"
+  ]
+}

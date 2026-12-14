@@ -1,0 +1,59 @@
+{
+  "runs": [
+    {
+      "path": "/",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "屿居 YUJU HOTEL · 把城市，住成一座岛"
+    },
+    {
+      "path": "/rooms",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "客房 · 屿居 YUJU HOTEL"
+    },
+    {
+      "path": "/rooms/1",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "栖木大床房 Woodland King · 屿居 YUJU HOTEL"
+    },
+    {
+      "path": "/orders",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "查询我的预定 · 屿居 YUJU HOTEL"
+    },
+    {
+      "path": "/staff",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "今日看板 · 屿居员工工作台"
+    },
+    {
+      "path": "/staff/orders",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "订单管理 · 屿居员工工作台"
+    },
+    {
+      "path": "/staff/rooms",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "房态看板 · 屿居员工工作台"
+    },
+    {
+      "path": "/staff/rates",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "价格日历 · 屿居员工工作台"
+    },
+    {
+      "path": "/staff/reports",
+      "scrollWidth": 768,
+      "innerWidth": 768,
+      "title": "经营日报 · 屿居员工工作台"
+    }
+  ],
+  "pass": true
+}

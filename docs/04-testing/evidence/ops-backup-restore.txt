@@ -1,0 +1,39 @@
+== backup ==
+[32m[完成][0m 备份完成：./data/backups/hotel-20261214-135908.db（328K）
+backup=data/backups/hotel-20261214-135908.db
+orders-before=37
+== stop ==
+[36m[信息][0m 停止服务（PID 64601）
+[32m[完成][0m 服务已停止
+real 1.03
+user 0.00
+sys 0.01
+== start timer ==
+[36m[信息][0m 启动服务（日志：/Users/yuwenbiao/Documents/code/hotel_plat/logs/server.log）
+[32m[完成][0m 系统已启动：http://127.0.0.1:8080
+  员工后台：http://127.0.0.1:8080/staff/login
+  前台账号：frontdesk / Frontdesk@2026
+  店长账号：manager / Manager@2026
+  健康检查：http://127.0.0.1:8080/api/health
+real 1.12
+user 0.03
+sys 0.04
+== restore ==
+[36m[信息][0m 校验备份完整性
+[36m[信息][0m 保留当前数据库副本：./data/hotel.db.pre-restore-20261214-135910
+[36m[信息][0m 停止服务
+[36m[信息][0m 停止服务（PID 65284）
+[32m[完成][0m 服务已停止
+[36m[信息][0m 替换数据库
+[36m[信息][0m 启动服务
+[36m[信息][0m 启动服务（日志：/Users/yuwenbiao/Documents/code/hotel_plat/logs/server.log）
+[32m[完成][0m 系统已启动：http://127.0.0.1:8080
+  员工后台：http://127.0.0.1:8080/staff/login
+  前台账号：frontdesk / Frontdesk@2026
+  店长账号：manager / Manager@2026
+  健康检查：http://127.0.0.1:8080/api/health
+[36m[信息][0m 恢复后健康检查
+[32m[完成][0m 恢复完成，当前订单数：37
+orders-after=37
+== health ==
+{"status":"ok","db":"ok","uptimeSec":0,"version":"1.0.0","time":"2026-12-14T05:59:12.817Z"}

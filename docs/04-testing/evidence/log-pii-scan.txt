@@ -1,0 +1,9 @@
+log_size=6562133
+13800138000: 0
+110101199001011234: 0
+13700137000: 0
+password: 0
+yuju_session: 0
+rotation_handlers:
+8:from logging.handlers import RotatingFileHandler
+91:        file_handler = RotatingFileHandler(

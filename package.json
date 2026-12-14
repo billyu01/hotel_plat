@@ -1,0 +1,26 @@
+{
+  "name": "hotel-plat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "屿居酒店管理系统 - 预定、订单查询、办理入住",
+  "type": "module",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "pnpm --filter @hotel/web build",
+    "start": "bash scripts/start.sh",
+    "stop": "bash scripts/stop.sh",
+    "status": "bash scripts/status.sh",
+    "test": "pnpm test:server && pnpm test:web",
+    "test:server": "cd apps/server && ../../.venv/bin/python -m pytest",
+    "test:web": "pnpm --filter @hotel/web test",
+    "test:coverage": "cd apps/server && ../../.venv/bin/python -m pytest --cov=app --cov-report=term-missing --cov-report=html:coverage",
+    "lint": "cd apps/server && ../../.venv/bin/ruff check app tests",
+    "typecheck:server": "cd apps/server && ../../.venv/bin/mypy app",
+    "typecheck:web": "pnpm --filter @hotel/web typecheck",
+    "typecheck": "pnpm typecheck:server && pnpm typecheck:web"
+  }
+}

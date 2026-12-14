@@ -1,0 +1,126 @@
+{
+  "baseUrl": "http://127.0.0.1:18082",
+  "rounds": [
+    {
+      "round": 1,
+      "roomType": "栖木大床房",
+      "date": "2027-03-24",
+      "filledBefore": 9,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 2,
+      "roomType": "听涛双床房",
+      "date": "2027-03-25",
+      "filledBefore": 7,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 3,
+      "roomType": "云屿套房",
+      "date": "2027-03-26",
+      "filledBefore": 4,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 4,
+      "roomType": "庭院家庭房",
+      "date": "2027-03-27",
+      "filledBefore": 5,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 5,
+      "roomType": "栖木大床房",
+      "date": "2027-03-28",
+      "filledBefore": 9,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 6,
+      "roomType": "听涛双床房",
+      "date": "2027-03-29",
+      "filledBefore": 7,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 7,
+      "roomType": "云屿套房",
+      "date": "2027-03-30",
+      "filledBefore": 4,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 8,
+      "roomType": "庭院家庭房",
+      "date": "2027-03-31",
+      "filledBefore": 5,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 9,
+      "roomType": "栖木大床房",
+      "date": "2027-04-01",
+      "filledBefore": 9,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    },
+    {
+      "round": 10,
+      "roomType": "听涛双床房",
+      "date": "2027-04-02",
+      "filledBefore": 7,
+      "created": 1,
+      "soldOut": 49,
+      "otherStatuses": [],
+      "availableAfter": 0,
+      "pass": true
+    }
+  ],
+  "sameKeyRounds": [
+    {
+      "roomType": "栖木大床房",
+      "date": "2027-05-23",
+      "created": 1,
+      "replayed": 19,
+      "uniqueOrderNos": 1,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,23 @@
+{
+  "baseUrl": "http://127.0.0.1:8080",
+  "path": "/api/availability?checkIn=2026-12-20&checkOut=2026-12-22&adultCount=2&childCount=0&roomCount=1",
+  "concurrency": 50,
+  "durationSec": 31.17,
+  "requests": 31372,
+  "rps": 1006.4,
+  "statuses": {
+    "0": 15095,
+    "200": 258,
+    "429": 15785,
+    "502": 234
+  },
+  "latencyMs": {
+    "min": 15.92,
+    "mean": 83.88,
+    "p50": 30.22,
+    "p95": 62.84,
+    "p99": 2797.52,
+    "max": 4276.0
+  },
+  "errorRate": 0.4886
+}

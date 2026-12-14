@@ -1,0 +1,23 @@
+generatedAt: 2026-12-14T14:21:54
+JS files: 20 gzip KB: 219.5 raw KB: 698.3
+CSS files: 1 gzip KB: 10.9 raw KB: 59.1
+vendor-react-7IIZYtWI.js: gzip 98.2KB raw 308.9KB
+index-l8O9hyUy.js: gzip 28.6KB raw 94.8KB
+vendor-zod-B5OOJClE.js: gzip 22.7KB raw 78.6KB
+vendor-query-11bfdW9Q.js: gzip 10.3KB raw 34.9KB
+CheckinPage-DGv-p1lM.js: gzip 8.5KB raw 29.8KB
+StaffOrdersPage-BQTJNxJq.js: gzip 6.8KB raw 23.3KB
+vendor-icons-D9gWoK2C.js: gzip 5.8KB raw 16.3KB
+BookingPage-C4LEP4Kh.js: gzip 4.8KB raw 13.1KB
+RoomDetailPage-C2NmBE5v.js: gzip 4.7KB raw 13.6KB
+StaffRatesPage-CfpLh3uD.js: gzip 4.4KB raw 12.0KB
+StaffRoomsPage-nML4vz1p.js: gzip 4.1KB raw 12.6KB
+OrdersPage-VfMAK1Ru.js: gzip 4.0KB raw 11.5KB
+DashboardPage-QYgE3TzC.js: gzip 3.7KB raw 13.1KB
+StaffLoginPage-BYsTHDw0.js: gzip 3.2KB raw 7.6KB
+StaffReportsPage-yYd8YF_6.js: gzip 3.2KB raw 11.0KB
+BookingSuccessPage-Bq5LYmx5.js: gzip 2.7KB raw 9.0KB
+RoomsPage-Bkcurzti.js: gzip 2.4KB raw 4.6KB
+Field-BLL8Ofv3.js: gzip 1.2KB raw 3.2KB
+vendor-B-dksMZM.js: gzip 0.2KB raw 0.4KB
+useDebouncedValue-DtrF5qxw.js: gzip 0.2KB raw 0.2KB
