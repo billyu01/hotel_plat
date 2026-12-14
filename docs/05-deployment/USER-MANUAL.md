@@ -34,7 +34,7 @@
 
 ![首页](<../assets/screenshots/01-home-desktop.png>)
 
-首页「01 / 屿居」改为标题、两段短文、引文与数字的轻量结构，避免整屏大段落：
+首页「01 / 屿居」改为左侧泳池图片、右侧标题与两段短文，数字横排，避免整屏大段落：
 
 ![屿居宣言区](<../assets/screenshots/43-manifesto-desktop.png>)
 

@@ -157,51 +157,43 @@ export function HomePage() {
         />
       </div>
 
-      <section id="story" className="container-editorial scroll-mt-24 py-20 md:py-32">
-        <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-          <div className="md:col-span-3">
-            <p className="label-caps text-brass-text">01 / 屿居</p>
-            <p className="mt-4 max-w-[12rem] text-[12px] leading-6 text-subtle">
-              一间不急着变大的酒店。房间少，所以每一间都留了窗。
-            </p>
+      <section id="story" className="container-editorial scroll-mt-24 py-16 md:py-24">
+        <div className="grid gap-8 md:grid-cols-12 md:items-center md:gap-14">
+          <div className="md:col-span-5">
+            <EditorialImage
+              src="/images/pool.jpg"
+              alt="院子里的一方泳池，树影落在水面上"
+              className="aspect-[3/2] border border-line md:aspect-[4/5]"
+              sizes="(max-width: 768px) 100vw, 40vw"
+            />
+            <p className="mt-3 text-[11px] tracking-[0.12em] text-subtle">院子里的泳池 · 07:00–21:00</p>
           </div>
-          <div className="md:col-span-9">
-            <h2 className="max-w-3xl font-display text-balance text-[28px] leading-[1.25] text-ink sm:text-[36px] md:text-[42px]">
+
+          <div className="md:col-span-7 md:pl-4">
+            <p className="label-caps text-brass-text">01 / 屿居</p>
+            <h2 className="mt-4 max-w-2xl font-display text-balance text-[28px] leading-[1.25] text-ink sm:text-[34px] md:text-[40px]">
               三十间客房，
               <span className="text-forest">四种停留方式。</span>
             </h2>
 
-            <div className="mt-8 grid gap-8 md:grid-cols-12 md:gap-10">
-              <div className="space-y-5 md:col-span-7">
-                <p className="max-w-xl text-[15px] leading-8 text-moss">
-                  屿居开在城市的边上，不喧哗，也不远离。有人来住一晚安静，有人来过周末，也有人把这里当作回杭州时的固定落脚。
-                </p>
-                <p className="max-w-xl text-[15px] leading-8 text-moss">
-                  没有大堂吧和行政酒廊。前台是一张长桌，早餐在窗边，泳池在院子里；客房留给木质、棉麻和一盏能读完一本书的灯。
-                </p>
-              </div>
+            <p className="mt-6 max-w-xl text-[15px] leading-8 text-moss">
+              屿居开在城市的边上，不喧哗，也不远离。有人来住一晚安静，有人来过周末，也有人把这里当作回杭州时的固定落脚。
+            </p>
+            <p className="mt-4 max-w-xl text-[15px] leading-8 text-moss">
+              没有大堂吧和行政酒廊。前台是一张长桌，早餐在窗边，泳池在院子里；客房留给木质、棉麻和一盏能读完一本书的灯。
+            </p>
 
-              <aside className="border-l border-brass/50 pl-6 md:col-span-5">
-                <p className="font-display text-[21px] leading-9 text-ink sm:text-[23px]">
-                  “不急着变大，
-                  <br />
-                  只把每一间都留出窗。”
-                </p>
-                <p className="mt-4 text-[11px] tracking-[0.18em] text-brass-text">— 屿居</p>
-              </aside>
-            </div>
-
-            <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-5 border-t border-line pt-6">
+            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-6">
               {[
                 { value: '30', label: '间客房' },
                 { value: '4', label: '种房型' },
                 { value: '24', label: '小时前台' },
               ].map((item) => (
-                <div key={item.label} className="flex items-baseline gap-3">
-                  <dd className="tabular font-display text-[32px] leading-none text-forest md:text-[38px]">
+                <div key={item.label} className="flex items-baseline gap-2.5">
+                  <dd className="tabular font-display text-[30px] leading-none text-forest md:text-[34px]">
                     {item.value}
                   </dd>
-                  <dt className="text-[12px] tracking-[0.08em] text-subtle">{item.label}</dt>
+                  <dt className="text-[12px] tracking-[0.06em] text-subtle">{item.label}</dt>
                 </div>
               ))}
             </dl>

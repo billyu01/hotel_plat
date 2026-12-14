@@ -5,14 +5,14 @@
 
  RUN  v3.2.7 /Users/yuwenbiao/Documents/code/hotel_plat/apps/web
 
- ✓ src/lib/status.test.ts (5 tests) 1ms
- ✓ src/lib/endpoints.test.ts (8 tests) 9ms
+ ✓ src/lib/status.test.ts (5 tests) 2ms
  ✓ src/lib/format.test.ts (5 tests) 2ms
- ✓ src/lib/dates.test.ts (8 tests) 35ms
- ✓ src/lib/validation.test.ts (23 tests) 36ms
+ ✓ src/lib/dates.test.ts (8 tests) 13ms
+ ✓ src/lib/endpoints.test.ts (8 tests) 7ms
+ ✓ src/lib/validation.test.ts (23 tests) 11ms
 
  Test Files  5 passed (5)
       Tests  49 passed (49)
-   Start at  15:07:22
-   Duration  652ms (transform 158ms, setup 0ms, collect 320ms, tests 83ms, environment 1ms, prepare 510ms)
+   Start at  15:14:08
+   Duration  360ms (transform 107ms, setup 0ms, collect 211ms, tests 34ms, environment 1ms, prepare 275ms)
 
